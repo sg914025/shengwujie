@@ -1,0 +1,89 @@
+/* 声无界 AR 字幕 · 张轩博 */
+.arEntry{color:#78f4d7;background:#10332f;border:1px solid #23554e;border-radius:10px;min-height:42px;padding:0 15px;font-size:14px;white-space:nowrap;font-weight:600;gap:8px}
+.titlebar>.arEntry{margin-left:auto}
+.arEntry:hover{background:#18443d}
+.arOpen,.arOpen body{overflow:hidden}
+dialog.arLens{--mint:#73f1d2;position:fixed;inset:0;box-sizing:border-box;width:min(1280px,96vw);height:min(800px,93vh);height:min(800px,93dvh);max-height:none;max-width:none;margin:auto;padding:0;overflow:hidden;background:#0d141e;color:#f6fafc;border:1px solid #293442;border-radius:20px;font:15px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;color-scheme:dark}
+.arLens[open]{display:flex;flex-direction:column}
+.arLens::backdrop{background:#03070ced;backdrop-filter:blur(9px)}
+.arLens *{box-sizing:border-box}
+.arLens [hidden]{display:none}
+.arLens button,.arLens input{font:inherit;color:inherit;background:none;border:0;margin:0;min-width:0}
+.arLens button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:0 12px;border-radius:10px;min-height:42px;font-weight:600;white-space:nowrap}
+.arLens button:disabled{opacity:.5;cursor:default}
+.arLens button:focus-visible,.arLens input:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.arLens button:hover:not(:disabled){color:var(--mint);background:#253344}
+.arLens svg{width:20px;height:20px;flex:none}
+.arTop,.arSwitch,.arHud,.arTools,.arActions,.arPeople,.arQuick,.arReply,.arSeek,.arSub,.arTop strong,.arStatus,.arBubble div{display:flex;align-items:center;gap:8px}
+.arTop{position:relative;justify-content:space-between;min-height:76px;padding:0 22px;border-bottom:1px solid #253141}
+.arTop strong{font-size:19px}.arTop strong svg{color:var(--mint);width:27px;height:27px}
+.arSwitch{position:absolute;left:50%;transform:translateX(-50%);background:#192331;border-radius:14px;padding:4px;color:#bac8d7}
+.arSwitch button{padding:0 24px;min-height:38px}
+.arLens button[aria-pressed=true]{background:#1b403e;color:var(--mint)}
+.arBody{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 335px;min-height:0}
+.arView{background:radial-gradient(ellipse at center,#183540,#040a11 80%);position:relative;overflow:hidden;isolation:isolate;min-height:0}
+.arView.arSample:before,.arView:after,.arView video{content:"";position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover}
+.arView.arSample:before{background:url("assets/ar-meeting.png") center/cover no-repeat}
+.arView.arSample[data-source=talk]:before{transform:scale(1.58);transform-origin:54% 32%}
+.arView.arSample:is([data-source=tv],[data-source=file]):before{background-image:url("assets/train.png")}
+.arView.arSample[data-source=sound]:before{background-image:url("assets/cafe.png")}
+.arView video[ref=film],.arView[data-source=file] video{object-fit:contain;background:#000}
+.arView:after{background:linear-gradient(#02080c85,transparent 22%,transparent 55%,#02060a85);pointer-events:none;z-index:-1}
+.arHud{justify-content:space-between;position:absolute;top:16px;left:16px;right:16px;z-index:2;pointer-events:none}
+.arTools,.arStatus,.arNote{background:#06111dd9;backdrop-filter:blur(9px);border:1px solid #ffffff25;border-radius:12px}
+.arStatus{font-size:13px;padding:8px 12px}.arStatus i{width:8px;height:8px;border-radius:50%;background:#ffce85}.arStatus.isOn i{background:var(--mint)}
+.arTools{gap:0;pointer-events:auto}.arTools button{min-width:42px;padding:0 9px}
+.arTarget{position:absolute;width:23px;height:23px;transform:translate(-50%,-50%);border:2px solid var(--mint);box-shadow:0 0 0 3px #08182655,inset 0 0 0 2px #08182655;border-radius:50%;pointer-events:none}
+.arTarget:after{content:"";position:absolute;inset:6px;background:var(--mint);border-radius:100%}
+.arBubble{position:absolute;transform:translate(-50%,-50%);background:#05101dea;padding:15px 24px;border-radius:16px;max-width:min(92%,580px);width:max-content;max-height:40%;overflow:auto;font-weight:600;line-height:1.45;font-size:clamp(22px,2vw,32px);border:1px solid #d5faff42;box-shadow:0 6px 24px #0004;overflow-wrap:anywhere;white-space:pre-wrap}
+.arBubble div{color:var(--mint);font-size:14px;margin-bottom:6px}.arBubble div small{font-size:inherit}
+.arBubble.isMine div{color:#ffdd9e}.arBubble.isBig{font-size:clamp(30px,3vw,45px)}
+.arSeek,.arNote{position:absolute;bottom:10px;left:3%;width:94%;font-size:13px;background:#06111dd9;padding:3px 12px;border-radius:12px}
+.arSeek input{accent-color:var(--mint);flex:1;cursor:pointer}
+.arPanel{padding:24px 20px;overflow:auto;border-left:1px solid #253141;background:#111b27}
+.arSub{border-bottom:1px solid #303c4a;gap:16px}
+.arSub button,.arSub b{border-radius:0;font-size:17px;min-height:45px;padding:0 3px;color:#b2c3d4}
+.arSub button[aria-pressed=true],.arSub b{background:none;color:var(--mint);border-bottom:3px solid var(--mint)}
+.arHint,.arRecent p,.arFine{font-size:14px;color:#c0cedc;margin:16px 0;line-height:1.65;overflow-wrap:anywhere}
+.arPeople,.arQuick{margin:14px 0;gap:6px}
+.arPeople button,.arQuick button,.arActions button,.arReply input{background:#202e3e;flex:1;min-height:47px;padding:0 8px}
+.arPeople button,.arQuick button{font-size:13px;font-weight:500;min-height:38px}
+.arPeople button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #55dfbf}
+.arPanel .arGo,.arPanel .arGo:hover:not(:disabled){background:var(--mint);color:#082622}
+.arPanel .arStop{background:#ffd3ad}
+.arReply input{border-radius:10px;padding:0 12px}
+.arPanel .arDemo{color:var(--mint);font-size:14px;margin-top:10px;padding:0}
+.arPanel .arManual{margin:10px 0}.arManual button{background:#223846}
+.arActions button[aria-label="手动输入发言"]{flex:0 0 42px}
+.arActions button[aria-expanded=true]{color:var(--mint);background:#1b403e}
+.arView.arSample:is([data-source=tv],[data-source=file]):before{background-position:68% center}
+.arRecent{margin-top:22px;border-top:1px solid #2c3a4b;padding-top:12px}
+.arRecent>button:first-child{width:100%;justify-content:flex-start;padding:0}
+.arRecent svg:last-child{margin-left:auto}
+.arRecent p{color:#f0f4fb}.arRecent p small{display:block;color:var(--mint)}
+.arFine{display:block;font-size:12px;color:#a6b6c8}
+dialog.arLens.arWide{width:100vw;height:100%;border:none;border-radius:0}
+.arWide .arTop,.arWide .arPanel{display:none}
+.arWide .arBody{display:flex}.arWide .arView{flex:1}
+@media(max-width:900px){
+ .titlebar:has(.arEntry){flex-wrap:wrap}.titlebar:has(.arEntry) .title{flex:1;min-width:105px}.titlebar:has(.arEntry) .badge{display:none}
+ .arEntry{min-height:40px;padding:0 10px;font-size:13px}
+ dialog.arLens{width:100%;height:100%;border-radius:0;border:none}
+ .arTop{min-height:60px;padding:0 10px}.arTop strong{font-size:0}.arTop strong svg{width:22px}
+ .arSwitch{gap:0}.arSwitch button{font-size:14px;padding:0 10px;gap:5px;min-height:36px}
+ .arLens svg{width:18px;height:18px}.arLens .arQuit{padding:0 6px}
+ .arBody{display:flex;flex-direction:column;overflow:auto}
+ .arView{flex:1 0 max(255px,42%)}.arPanel{flex:none;overflow:visible;padding:10px 16px 12px;border:none}
+ .arHud{top:10px;left:10px;right:10px}.arStatus{font-size:12px}
+ .arPeople,.arQuick,.arRecent,.arHint,.arFine{margin:9px 0}.arRecent{padding-top:4px}
+ .arBubble{padding:11px 15px;font-size:20px}.arBubble div{font-size:13px;margin-bottom:3px}
+ .arSub button,.arSub b{font-size:15px;min-height:38px}
+ .arHint{font-size:13px}
+ .arSeek{bottom:4px;padding:0 6px}.arSeek button{min-height:35px}
+ .arWide .arBody{overflow:hidden}.arWide .arView{min-height:0}
+}
+@media(max-height:525px) and (orientation:landscape){
+ .arTop{min-height:51px}.arBody{display:grid;grid-template-columns:minmax(0,1fr) 290px}
+ .arPanel{overflow:auto;padding:10px 12px}.arView{min-height:0}.arBubble{font-size:19px}
+}
+@media(max-width:365px){.arSwitch button{padding:0 8px}.arSwitch svg{display:none}.arPeople button,.arQuick button{padding:0 4px}}

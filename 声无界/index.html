@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="张轩博">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0e15">
+<title>声无界 · 影音工坊</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ar.css">
+<link rel="stylesheet" href="sign.css">
+<link rel="stylesheet" href="modules.css"><link rel="stylesheet" href="home.css"><link rel="stylesheet" href="scan.css"><link rel="stylesheet" href="blueprint.css"><link rel="stylesheet" href="profile.css"></head>
+<body>
+<div id="app" v-cloak :class="{still:reduced,large:large}">
+<header>
+  <div class="wrap head">
+    <a class="brand" href="#demo" @click.prevent="switchTab('demo')"><img src="assets/logo.svg" alt="">声无界</a>
+    <nav class="mainNav" aria-label="主导航">
+      <button v-for="[key,icon,name,short] in mainTabs" :key="key" @click="switchTab(key==='demo'&&tab==='local'?'local':key)" :aria-current="currentMain===key?'page':null"><i-c :n="icon"></i-c><span>{{name}}</span><em>{{short}}</em></button>
+    </nav>
+    <div class="tools">
+      <button class="myLogin" @click="switchTab('me')"><i-c n="Fingerprint"></i-c>{{account||'登录'}}</button>
+      <button title="使用帮助" aria-label="使用帮助" @click="openDialog('help')"><i-c n="CircleHelp"></i-c></button>
+      <span></span>
+      <button @click="openDialog('prefs')" aria-label="偏好设置"><i-c n="SlidersHorizontal"></i-c><b>偏好设置</b></button>
+    </div>
+  </div>
+</header>
+<main class="wrap"><div v-if="!localService" class="notice">当前为静态预览。请双击文件夹内的「启动声无界.cmd」使用本地转写、Qwen 和视频导出。 <a href="http://127.0.0.1:18763/" class="link">打开已启动的完整版</a></div>
+<div v-if="demo||tab==='local'" class="mediaHead">
+ <h1>影音工坊</h1><div><button @click="switchTab('demo')" :aria-pressed="demo">示例声景</button><button @click="switchTab('local')" :aria-pressed="!demo">本地影音</button></div>
+</div>
+<div v-show="demo||live||tab==='local'">
+  <div class="titlebar">
+    <div class="title">
+      <h1>{{demo?scene.name:live?'声音雷达':filename||'导入影音'}}</h1>
+      <span class="badge">{{demo?'示例声景':live?'麦克风':'本地分析'}}</span>
+    </div>
+    <button class="arEntry" v-if="!demo" @click="openLens(live?'meet':'film')"><i-c n="Lens"></i-c>{{live?'AR 会议与环境':'AR 观影'}}</button>
+    <div class="modes" v-if="demo||filename&&!live">
+      <button :aria-pressed="!enhance" @click="enhance=false"><i-c n="Film"></i-c>原始画面</button>
+      <button :aria-pressed="enhance" @click="enhance=true"><i-c n="Sparkles"></i-c>声景增强</button>
+    </div>
+  </div>
+  <div v-if="live" class="speechPanel">
+    <div class="speechHead"><h2><i-c n="Captions"></i-c>实时情绪字幕</h2>
+     <div class="toneActions"><button @click="toggleSpeech" :aria-pressed="speechEnabled">{{speechEnabled?'转写已开':'转写已关'}}</button>
+     <button @click="toggleTones" :aria-pressed="toneEnabled">{{toneEnabled?'语气已开':'语气已关'}}</button></div>
+    </div>
+    <div class="speechLine" role="status" aria-live="polite">
+     <span v-if="liveLine" :key="liveLine.tone+'_'+liveLine.id" class="toneWord" :data-tone="toneLabel(liveLine.tone)"><b v-if="previewLine">示例</b><b v-if="toneLabel(liveLine.tone)">{{toneLabel(liveLine.tone)}}</b>{{liveLine.text}}{{liveLine.partial?'…':''}}</span>
+     <span class="speechIdle" v-else>{{!speechEnabled?'转写已关闭，仍可查看声音类别':radarSample?'雷达演示使用合成音效，开启麦克风可转写人声':listening?speechHint||'正在聆听':'开启下方麦克风，边说边看字幕'}}</span>
+    </div>
+    <div class="speechHead">
+     <div class="toneExamples"><small>样式预览</small><button v-for="t in tones" @click="previewTone(t)" :data-tone="toneLabel(t[0])">{{t[0]==='紧张'?'恐惧':t[0]==='愉快'?'开心':t[0]==='生气'?'愤怒':t[0]}}</button></div><small>语气仅供参考 · 对白不写入日记</small></div>
+    <details v-if="heardLines.length"><summary>最近转写 · {{heardLines.length}} 条</summary><p v-for="a in heardLines"><time>{{time(a.at)}}</time>　{{toneLabel(a.tone)}}　{{a.text}}</p></details>
+  </div>
+  <div class="workspace" :class="{disabled:!enhance&&!live}">
+    <section class="stage" ref="stage" aria-label="声景播放器" :class="{playing,full,monitor:live||!demo&&(!filename||audioOnly)}" @dragover.prevent @drop.prevent="drop">
+      <img class="art" :src="'assets/'+scene.id+'.png'" v-if="demo" :alt="scene.alt">
+      <video v-show="!demo&&!live&&filename&&!audioOnly" ref="media" playsinline @loadedmetadata="mediaReady" @ended="finish" @error="badMedia"></video>
+      <canvas class="effect" ref="fx" aria-hidden="true"></canvas>
+      <div class="shade"></div>
+      <template v-if="!live&&(demo||filename)">
+        <button class="hit" @click="toggle" :aria-label="playing?'暂停播放':'开始播放'" tabindex="-1"></button>
+        <div v-if="enhance&&demo&&marks" class="pins" aria-hidden="true">
+          <div class="pin" v-for="p in pins" :key="p.label" :class="{flip:p.flip}" :style="{'--tone':p.color,left:p.x+'%',top:p.y+'%'}">
+            <span class="tag"><i-c :n="p.icon"></i-c>{{p.label}}<em class="levels"><b v-for="i in 5"></b></em></span><span class="tail"></span><span class="spot"></span>
+          </div>
+        </div>
+        <div class="caption" v-if="enhance&&captions&&(movieSound||movieSpeech)" aria-live="polite">
+          <span v-if="movieSound" :class="{ambient:movieSpeech}">{{movieSound}}</span>
+          <span v-if="movieSpeech" class="toneWord" :key="movieSpeech.start+'_'+movieSpeech.tone" :data-tone="toneLabel(movieSpeech.tone)"><b v-if="toneLabel(movieSpeech.tone)">{{toneLabel(movieSpeech.tone)}}</b>{{movieSpeech.text}}</span>
+        </div>
+        <div class="transport">
+          <div class="scrub">
+            <canvas ref="wave"></canvas>
+            <div class="needle" :style="{left:progress+'%'}"></div>
+            <input type="range" min="0" :max="duration||1" :value="pos" step="0.05" @input="seek(+$event.target.value)" aria-label="播放进度" :aria-valuetext="time(pos)">
+          </div>
+          <div class="buttons">
+            <button @click="toggle" :title="playing?'暂停 (空格)':'播放 (空格)'" :aria-label="playing?'暂停':'播放'" class="play"><i-c :n="playing?'Pause':'Play'"></i-c></button>
+            <button v-if="demo" @click="select((which+1)%scenes.length,true)" aria-label="下一段声景" title="下一段声景" class="next"><i-c n="SkipForward"></i-c></button>
+            <div class="vol">
+              <button @click="setVolume(volume?0:lastVol)" :aria-label="volume?'静音':'打开声音'" :title="volume?'静音 (M)':'打开声音 (M)'"><i-c :n="volume?'Volume2':'VolumeX'"></i-c></button>
+              <input type="range" min="0" max="1" step=".02" :value="volume" @input="setVolume(+$event.target.value)" aria-label="音量">
+            </div>
+            <span class="clock">{{time(pos)}} <span>/</span> {{time(duration)}}</span>
+            <div class="spacer"></div>
+            <button @click="speed" aria-label="切换播放速度" title="倍速播放" class="speed">{{rate}}x</button>
+            <button @click="toggleCC" title="播放器字幕 (C)" aria-label="播放器字幕" :aria-pressed="captions&&enhance" class="cc"><i-c :n="captions&&enhance?'Captions':'CaptionsOff'"></i-c></button>
+            <button @click="fullscreen" :title="full?'退出全屏':'全屏 (F)'" :aria-label="full?'退出全屏':'全屏'"><i-c :n="full?'Minimize':'Maximize'"></i-c></button>
+          </div>
+        </div>
+      </template>
+      <div class="radar" v-else-if="live">
+ <div v-if="attention" class="focusFlag" role="status">重点声音　{{attention}}</div><div class="radar-center"><i-c n="Radio"></i-c><strong>{{listening?level+' dBFS':'待机'}}</strong></div>
+ <button v-for="(s,i) in signals" class="blip" :class="'b'+i" @click="focusSignal=s" :style="{'--tone':s.color}"><i-c :n="s.icon"></i-c>{{s.label}}</button>
+ <div class="micbar"><button class="primary" @click="mic" :disabled="busy"><i-c :n="listening?'Square':'Mic'"></i-c>{{listening?'停止感知':busy?'正在准备…':'开启麦克风'}}</button>
+ <button v-if="!listening" :disabled="busy" class="secondary" @click="previewRadar"><i-c n="Play"></i-c>试听演示</button>
+ <span v-else>{{radarSample?'模拟输入':'实时输入'}} · {{time(elapsed)}}</span></div>
+</div>
+      <div class="center" v-else-if="!live&&!demo&&!filename">
+        <div class="orb"><i-c n="FileVideo"></i-c></div>
+        <h2>把视频或音频拖到这里</h2>
+        <p>本地识别常见声音，文件不会上传</p>
+        <button class="primary" @click="$refs.picker.click()"><i-c n="Upload"></i-c>选择媒体文件</button><button class="link" @click="sampleVideo">使用示例短片「下一站，海湾」</button>
+      </div>
+    </section>
+    <section class="timeline" aria-label="声音时间线">
+      <div class="timeline-head">
+        <h2><i-c n="AudioLines"></i-c>声音时间线</h2>
+        <button v-if="demo" class="focusBtn" :aria-pressed="!!practice" @click="loopEvent">{{practice?'退出循环':'循环本段'}}</button>
+        <span v-else-if="cues.length">{{cues.length}} 条字幕</span><button v-else-if="events.length" @click="clearLog();focusSignal=null" aria-label="清空记录" title="清空记录"><i-c n="Trash2"></i-c></button>
+      </div>
+      <div class="list" ref="list" :class="{history:!demo}">
+        <button v-for="(e,i) in events" :key="e.at+e.label" class="event" :class="{active:current===i}" :style="{'--tone':e.color}" :aria-current="current===i?'true':null" @click="if(practice)repeatAt=i;live?focusSignal=e:e.kind?chooseCue(e):jump(e.at)">
+          <span class="symbol"><i-c :n="e.icon"></i-c></span>
+          <span class="eventname">{{e.label}}</span>
+          <em class="levels" v-if="current===i"><b v-for="i in 5"></b></em>
+          <time>{{time(e.at)}}</time>
+        </button>
+        <div class="empty" v-if="!events.length"><i-c n="AudioWaveform"></i-c><p>{{live?listening?'等待可辨识的声音':'开启麦克风后显示记录':filename?'播放时将识别声音':'载入媒体后显示记录'}}</p></div>
+      </div>
+      <div class="haptics">
+        <i-c n="Vibrate"></i-c><b>触觉反馈</b>
+        <button class="tiny" @click="openDialog('touch')" aria-label="触觉反馈说明"><i-c n="Info"></i-c></button>
+        <button class="switch" role="switch" aria-label="触觉反馈" :aria-checked="haptic" @click="touch"><span></span></button>
+      </div>
+    </section>
+  </div>
+  <template v-if="demo">
+    <div class="section-head"><h2>切换声景</h2><button @click="switchTab('local');$refs.picker.click()"><i-c n="Upload"></i-c>导入本地文件</button></div>
+    <div class="gallery">
+      <button class="scene" v-for="(s,i) in scenes" :aria-pressed="which===i" @click="select(i,true)">
+        <img :src="'assets/'+s.id+'.png'" alt=""><span class="scene-title"><i-c v-if="which===i" n="AudioLines"></i-c>{{s.name}}</span><time>{{time(s.len)}}</time>
+      </button>
+    </div>
+  </template>
+  <div v-else class="local-info">
+    <div><h2><i-c n="Activity"></i-c>{{radarSample?'立体声演示 · 不计入日记':status||'设备端声音识别'}}</h2>
+      <p>每次分析约 1 秒，可能漏听或误判。仅供体验，不用于安全预警。</p></div>
+    <div v-if="!live&&filename" style="width:145px"><div v-for="(m,i) in meters" class="meter"><span>{{i?'右':'左'}}</span><div><b :style="{width:(playing?Math.min(100,Math.sqrt(m)*190):0)+'%'}"></b></div></div></div>
+    <button v-if="!live&&filename" class="secondary" @click="$refs.picker.click()"><i-c n="FolderOpen"></i-c>更换文件</button>
+  </div>
+  <input ref="picker" hidden type="file" accept="audio/*,video/*" @change="pick">
+<div v-if="tab==='local'&&filename" class="movieOptions speechHead"><div><b>实时情绪字幕</b><small>{{speechEnabled?(edited?'使用编辑字幕':speechHint):'转写已关闭'}}</small></div><div class="toneActions"><button v-if="instant.length&&!edited&&!job&&!speechHint.startsWith('转写中')" @click="editInstant">编辑对白</button><button @click="toggleSpeech" :aria-pressed="speechEnabled">{{speechEnabled?'对白已开':'对白已关'}}</button><button @click="toggleTones" :aria-pressed="toneEnabled">{{toneEnabled?'语气已开':'语气已关'}}</button></div></div>
+<div v-if="live" class="subgrid">
+ <div class="box">
+  <div class="bar"><h2>声音详情</h2><button @click="toggleDiary" class="link"><i-c n="BookOpen"></i-c>{{saveDiary?'停止写入日记':'开启声音日记'}}</button></div>
+  <div v-if="focusSignal||log.length" class="readout">
+    <template v-for="s in [focusSignal||log.at(-1)]"><b :style="{color:s.color}">{{s.label}}</b><span>{{s.duration.toFixed(1)}} 秒</span><span>{{s.level}} dBFS</span>
+    <span v-if="s.score!=null">{{s.personal?'相似度':'模型置信度'}} {{Math.round(s.score*100)}}%</span><button class="focusBtn" :aria-pressed="favorites.includes(s.label)" @click="starSound(s.label)">{{favorites.includes(s.label)?'已关注':'重点提示'}}</button></template>
+    <button v-if="focusSignal" class="link" @click="focusSignal=null">跟随最新</button>
+  </div>
+  <p v-else>点选雷达标记或右侧事件，查看持续时间和识别结果。</p>
+ </div>
+ <div class="box"><h2>左右声道</h2><div v-for="(m,i) in meters" class="meter"><span>{{i?'右':'左'}}</span><div><b :style="{width:Math.min(100,Math.sqrt(m)*190)+'%'}"></b></div></div><small>单声道只显示左侧输入。雷达按类别排布，不表示方位。</small></div>
+</div>
+<section class="box workshop" v-if="tab==='local'&&filename">
+ <div class="bar"><h2><i-c n="Captions"></i-c>双轨字幕台</h2>
+ <div class="row"><button class="primary" :disabled="!duration||!!job" @click="autoCues"><i-c n="WandSparkles"></i-c>自动分析</button>
+ <button v-if="job" @click="cancelStudio" class="secondary">取消</button>
+ <template v-else><button class="secondary" @click="addCue('voice')">＋ 对白</button><button class="secondary" @click="addCue('sound')">＋ 环境声</button></template></div></div>
+ <p role="status">{{job?job+(percentDone?' · '+percentDone+'%':''):studioInfo||'支持 10 分钟内的音视频。分析后可分别修改对白、语气和环境声音。'}}</p>
+ <div class="extraTools"><button @click="$refs.subPick.click()" :disabled="!!job||!duration">导入 SRT / VTT</button><input ref="subPick" type="file" accept=".vtt,.srt" hidden @change="importCaptions"><button v-if="revert" @click="undoCue" :disabled="!!job">撤销上一步</button><small v-if="cues.length">{{cueIssues?cueIssues+' 条时间或内容待核对':'时间与内容检查通过'}}</small></div>
+ <div class="tracks">
+ <div class="track" v-for="k in ['voice','sound']"><b>{{k==='voice'?'对白':'环境声'}}</b>
+ <div @click.self="seek($event.offsetX/$event.target.clientWidth*duration)"><button v-for="q in cues.filter(c=>c.kind===k)" :title="cueText(q)" :class="[k,{picked:selected===q.id}]" :style="{left:q.start/duration*100+'%',width:(q.end-q.start)/duration*100+'%'}" @click="chooseCue(q)">{{q.text||'待填写'}}</button><em :style="{left:progress+'%'}"></em></div></div>
+ </div>
+ <div class="editor" v-if="editCue" @focusin="editCue.text && cueCheckpoint()">
+ <label>开始（秒）<input type="number" min="0" step=".01" v-model.number="editCue.start" @change="changeCue"></label>
+ <label>结束（秒）<input type="number" min="0" step=".01" v-model.number="editCue.end" @change="changeCue"></label>
+ <label v-if="editCue.kind==='voice'">语气参考<select v-model="editCue.tone" @change="changeCue"><option value="">不标注</option><option v-for="t in ['平静','愉快','悲伤','生气','紧张','惊讶','反感']">{{t}}</option></select></label>
+ <label class="lineedit">字幕内容<input ref="line" maxlength="160" v-model="editCue.text" @input="changeCue"></label>
+ <button @click="removeCue" class="secondary" title="删除这一条字幕"><i-c n="Trash2"></i-c></button></div>
+ <div class="row exports" v-if="cues.length"><button v-for="ext in ['srt','vtt','mp4']" class="secondary" :disabled="!!job||(ext==='mp4'&&audioOnly)" @click="output(ext)"><i-c n="Download"></i-c>{{ext==='mp4'?'导出增强视频 MP4':'导出 '+ext.toUpperCase()}}</button></div>
+</section>
+</div>
+<section class="page homePage" v-if="tab==='home'">
+ <div class="pageTitle"><div class="title"><h1>家庭声场</h1><span class="badge">{{showingDemo?'模拟演示':home.running?'局域网已开启':'未连接'}}</span></div>
+ <div class="row"><button class="secondary scanBtn" @click="openScan"><i-c n="ScanRoom"></i-c>视频建模</button><button class="secondary" @click="built.length?editBuilt(showingDemo?0:roomIndex):editRooms()"><i-c n="SlidersHorizontal"></i-c>房间设置</button><button class="primary pairButton" @click="openPair"><i-c n="Smartphone"></i-c>{{home.running?'管理连接':'连接设备'}}</button></div></div>
+ <div class="builtBar" v-if="measured"><div><strong>{{built.length}} 个房间 · 约 {{modelArea}} m²</strong><small> {{levels.length}} 层 · {{built.some(r=>r.sample)?'包含示例数据':'视频估算'}} · {{rooms[roomIndex]}} {{built[roomIndex]?.width}} × {{built[roomIndex]?.depth}} m</small></div>
+ <div><div class="roomModes"><button v-for="(m,i) in ['blue','dots','photo','plain']" :aria-pressed="roomStyle===m" @click="roomStyle=m;homeCmd(m)">{{['蓝图','彩色点云','墙面影像','纯户型'][i]}}</button></div><button class="link" @click="exportBuilt">导出 PLY</button><button class="link" @click="openScan">＋ 添加房间</button></div></div>
+ <div class="layout floorGrid">
+  <div class="box houseStage" :class="{fallback:noGL}">
+   <canvas ref="houseCanvas" aria-label="可拖动旋转的三维房屋，点击房间或下方的房间名称查看声音"></canvas>
+   <div class="levelSwitch" v-if="measured&&levels.length>1" aria-label="按楼层查看">
+    <button :aria-pressed="levelView===null" @click="viewLevel(null)">全部楼层</button>
+    <button v-for="n in levels" :key="n" :aria-pressed="levelView===n" @click="viewLevel(n)">{{n}} 层</button>
+   </div>
+   <div class="floorPins" ref="housePins">
+    <button v-for="(name,i) in mapNames" v-show="!measured||levelView===null||(built[i]?.floor??1)===levelView" :key="i" :data-zone="i" @click="selectZone(i)" :class="{selected:i===roomIndex,rings:liveZone===i}" :aria-pressed="roomIndex===i">
+    <span v-if="i===liveZone" class="ripples"><b></b><b></b><b></b></span>
+    <span class="pinLabel"><i></i>{{measured&&levels.length>1?(built[i]?.floor??1)+'层 · ':''}}{{name}}<strong v-if="i===liveZone">{{houseEvents[0].label}}</strong></span></button>
+   </div>
+   <div class="floorSwitch"><button :aria-pressed="showingDemo" @click="houseMode(true)">演示</button><button :aria-pressed="!showingDemo" @click="houseMode(false)">我的家</button></div>
+   <button class="flatBtn" v-if="!noGL" @click="homeCmd('top')">{{flatView?'立体视图':'俯视图'}}</button>
+   <div class="floorTools" v-if="!noGL"><button title="旋转" aria-label="旋转" @click="homeCmd('turn')">↻</button><button title="放大" @click="homeCmd('in')">＋</button><button title="缩小" @click="homeCmd('out')">−</button><button title="复位" aria-label="复位" @click="homeCmd('reset')"><i-c n="RotateCcw"></i-c></button></div>
+   <div class="floorHint">{{noGL?'平面模式 · 当前设备不支持 WebGL':flatView?'点选房间查看记录':'拖动旋转，滚轮缩放'}}</div>
+  </div>
+  <aside class="box homeFeed">
+   <div class="bar"><h2><i-c n="Radio"></i-c>{{showingDemo?'声音演示':'家庭动态'}}</h2><small>{{showingDemo?'示例数据':onlineDevices.length+' 台在线'}}</small></div>
+   <div class="roomRead" aria-live="polite"><div class="roomName">{{mapNames[roomIndex]}}<span v-if="roomEvent">{{homeClock(roomEvent.at)}}</span></div>
+   <h3><i-c :n="['Users','Activity','AudioLines','Volume2','DoorOpen'][roomIndex]"></i-c>{{roomEvent?.label||'暂无声音'}}</h3>
+   <small>{{locText}}</small></div>
+   <div class="bar"><h2>最近声音</h2><button class="link" v-if="!followHome" @click="houseMode(showingDemo)">跟随最新</button><button v-else-if="!showingDemo&&houseEvents.length" class="link" @click="syncHome('clear')">清空</button></div>
+   <div class="extraTools" v-if="houseEvents.length"><button :aria-pressed="zoneOnly" @click="zoneOnly=!zoneOnly;if(zoneOnly)followHome=false">{{zoneOnly?'显示全部':'只看本房间'}}</button><button :disabled="!shownHouse.length" @click="zoneCSV">导出记录</button></div>
+   <div class="eventRows" v-if="houseEvents.length"><small v-if="!shownHouse.length">该房间暂无记录</small><button v-for="(e,i) in shownHouse" @click="selectZone(e.room)" :class="{highlight:i===0}" :key="e.at+'_'+i"><span>{{mapNames[e.room]}}</span><b>{{e.label}}{{e.ambiguous?' ?':''}}</b><time>{{homeClock(e.at)}}</time></button></div>
+   <p v-else>{{home.running?'在已连接设备上开启感知。声音出现时，房间会亮起。':'点击「连接设备」，用同一 WiFi 下的手机扫码。'}}</p>
+   <div class="row homeActions" v-if="showingDemo"><button v-if="!reduced" class="secondary" @click="demoPlaying=!demoPlaying"><i-c :n="demoPlaying?'Pause':'Play'"></i-c>{{demoPlaying?'暂停':'继续'}}</button><button class="secondary" @click="nextHouse">下一个声音<i-c n="ChevronRight"></i-c></button></div>
+   <button v-else class="secondary" @click="openPair"><i-c n="Smartphone"></i-c>添加采集设备</button>
+  </aside>
+ </div>
+ <div class="houseBottom"><div><h2>采集设备 <small>{{onlineDevices.length}} 台在线</small></h2><p>{{networkError||'按设备所在房间估算声源区域，结果仅供参考。'}}</p></div>
+ <div class="row"><button class="secondary" @click="openPair" v-if="!home.devices.length"><i-c n="Plus"></i-c>添加设备</button>
+ <button v-for="d in home.devices" class="secondary" @click="selectZone(d.room);showingDemo=false">{{d.moving?'位置待确认':rooms[d.room]}} · {{d.name}} · {{!d.online?'离线':d.active?d.level+' dBFS':'待机'}}</button></div></div>
+ <dialog ref="scanBox" class="scanDialog" @cancel.prevent="cancelScan(true)">
+ <div class="bar scanHeader"><h2><i-c n="ScanRoom"></i-c>{{scanPage==='review'?'确认三维户型':'视频建模'}}</h2><button aria-label="关闭建模" @click="cancelScan(true)"><i-c n="X"></i-c></button></div>
+ <div v-if="scanPage==='source'" class="scanGrid">
+  <div class="tourShot"><div class="tourFrame"><video src="assets/room-tour.mp4?scene=duplex" poster="assets/room-tour.png?scene=duplex" playsinline controls muted preload="metadata" aria-label="复式住宅三维漫游，从客厅、餐厅上楼进入卧室再下楼"></video><span aria-hidden="true"></span></div><small>复式住宅 · 3 个房间 · 上下楼连续拍摄示范（三维渲染）</small></div>
+  <div class="scanChoices"><h3>一段视频，逐间建模</h3>
+   <p>每到一个房间，停稳后用 1× 镜头原地慢转一圈。转完稍停，再连续拍下过门和楼梯。仅用视频画面估算房间和楼层。</p>
+   <button class="primary scanPhone" @click="scanPage='phone';scanError='';syncHome('interfaces')"><i-c n="Smartphone"></i-c>手机扫码拍摄</button>
+   <button class="secondary scanFile" @click="$refs.tourFile.click()"><i-c n="FolderOpen"></i-c>导入已拍视频</button>
+   <input hidden type="file" ref="tourFile" accept="video/*,.mov,.m4v" @change="runVideo($event.target.files[0]);$event.target.value=''">
+   <button class="link runSample" @click="runVideo('sample')">用示例视频生成户型 <i-c n="ChevronRight"></i-c></button>
+  </div>
+ </div>
+ <div v-else-if="scanPage==='phone'" class="scanGrid">
+  <div class="codePanel">
+    <template v-if="scanLink&&scanSeconds"><img :src="scanLink.qr" alt="一次性拍摄码"><small>拍摄专用 · 剩余 {{scanSeconds}} 秒</small></template>
+    <template v-else><i-c n="Smartphone"></i-c><b>{{scanLink?'拍摄码已过期':'等待生成拍摄码'}}</b></template>
+  </div>
+  <div class="scanChoices"><h3>连接同一 WiFi</h3><p>用手机系统浏览器扫码，录制或选择一段视频。点「发送到电脑并建模」，这张页面会自动显示进度。</p>
+   <label v-if="!home.running">电脑无线网卡地址<select v-model="ipChoice"><option v-for="ip in home.ips">{{ip}}</option></select></label>
+   <small v-else>当前电脑　{{home.ip}} · HTTPS</small>
+   <button class="primary makeCode" :disabled="connecting||(!home.running&&!ipChoice)" @click="newCode">{{scanLink?'刷新拍摄码':home.running?'生成拍摄码':'开启局域网并生成拍摄码'}}</button>
+   <input v-if="scanLink&&scanSeconds" aria-label="一次性拍摄链接" readonly :value="scanLink.url" @click="$event.target.select()">
+   <details v-if="home.running"><summary>自签名证书与连接说明</summary>仅在可信网络核对地址及 SHA-256 指纹。无法核实时请停止，改用电脑导入。<br>{{home.fp||scanLink?.fp}}</details>
+   <button class="link" @click="cancelScan()">返回选择视频</button>
+  </div>
+ </div>
+ <div class="scanRun" role="status" v-else-if="scanPage==='run'">
+  <div class="scanOrbit"><b>{{scanState.progress}}%</b></div>
+  <h3>{{scanState.stage}}</h3><progress max="100" :value="scanState.progress"></progress>
+  <p>正在电脑本地计算，请保持页面开启。</p><button class="link" @click="cancelScan()">取消建模</button>
+ </div>
+ <template v-else-if="scanPage==='review'&&scanRoom">
+  <div class="walkReview" v-if="drafts.length>1||stairs.length">
+   <div class="walkRooms" v-if="drafts.length>1" aria-label="选择待核对的房间">
+    <button v-for="(r,i) in drafts" :key="i" :aria-pressed="draftIndex===i" @click="pickDraft(i)"><img :src="'data:image/jpeg;base64,'+r.thumbs[0]" alt=""><span><b>{{r.name||'未命名'}} · {{r.floor}} 层</b><small>{{r.start}}–{{r.end}} 秒</small></span></button>
+   </div>
+   <div class="walkSteps" v-if="stairs.length"><span>疑似楼梯</span>
+    <label v-for="(ev,i) in stairs" :key="i"><img :src="'data:image/jpeg;base64,'+ev.image" alt="台阶候选帧"><span>{{ev.at}} 秒</span><select v-model="ev.kind" @change="correctStairs" :aria-label="'核对第 '+ev.at+' 秒的楼梯方向'"><option value="up">上楼 ↑</option><option value="down">下楼 ↓</option><option value="none">忽略</option></select></label>
+   </div>
+   <small>以起拍处为 1 层。请核对方向和楼层，楼梯位置为示意。只有完整环拍的区域会生成房间。</small>
+  </div>
+  <p v-for="m in omitted" class="scanWarning">已跳过 {{m.at}} 秒附近的片段。{{m.reason}}</p>
+  <div class="scanGrid reviewGrid">
+   <div class="scanVisual">
+    <div class="scanScene"><canvas ref="scanCanvas" aria-label="扫描房间三维点云，拖动旋转，滚轮缩放"></canvas>
+     <div class="inspectTools"><button @click="previewCommand('top')">俯视 / 立体</button><button v-for="(m,i) in ['blue','dots','photo','plain']" :aria-pressed="miniStyle===m" @click="miniStyle=m;previewCommand(m)">{{['蓝图','点云','影像','户型'][i]}}</button></div>
+     <span v-if="miniError">当前设备不支持 WebGL，可在下方查看拍摄帧</span>
+     <small>{{scanSample?'示例环拍':'视频重建'}} · {{scanRoom.views}} 个视角 · {{scanRoom.points.toLocaleString()}} 个点</small>
+    </div>
+    <div class="scanShots"><img v-for="(src,i) in scanRoom.thumbs" :key="i" :src="'data:image/jpeg;base64,'+src" :alt="'提取视角 '+(i+1)"></div>
+    <small>{{scanRoom.closed?'已匹配起止画面':'起止画面未匹配，建议核对或补拍'}} · 估计转角 {{scanRoom.turn}}° · {{scanRoom.error>.16?'墙面偏差较大，建议校准':'按矩形墙面拟合'}}</small>
+   </div>
+   <div class="scanChoices sizeForm">
+    <div class="scanSize"><label style="flex:2">房间名称<input maxlength="12" v-model="scanRoom.name" placeholder="例如，客厅"></label><label>相对楼层<input type="number" v-model.number="scanRoom.floor" step="1" min="-30" max="30" @change="positionScan"></label></div>
+    <div class="scanSize">
+     <label>宽 / 米<input type="number" step=".01" min=".8" max="30" v-model.number="scanRoom.width" @change="sizeScan('width')"></label>
+     <label>深 / 米<input type="number" step=".01" min=".8" max="30" v-model.number="scanRoom.depth" @change="sizeScan('depth')"></label>
+     <label>层高 / 米<input type="number" step=".01" min="1.5" max="7" v-model.number="scanRoom.height" @change="previewScan"></label>
+    </div>
+    <label class="keepSize"><input type="checkbox" v-model="keepScale">输入实测边长，等比校准</label>
+    <small>宽深为估算值，初始层高按 2.75 米。请以实测为准。</small>
+    <template v-if="(built.length||draftIndex>0)&&editAt===-1"><div class="scanSize"><label v-if="draftIndex>0">邻接房间<input readonly :value="drafts[draftIndex-1].name"></label><label v-else>邻接房间<select v-model.number="relativeTo" @change="positionScan"><option v-for="(a,i) in built" :value="i">{{a.name}}</option></select></label>
+     <label>放置方向<select v-model="placing" @change="positionScan"><option value="right">右侧</option><option value="left">左侧</option><option value="front">前方</option><option value="back">后方</option><option value="manual">手动坐标</option></select></label></div></template>
+    <div class="scanSize" v-if="placing==='manual'&&(built.length>0||draftIndex>0)"><label>中心 X / 米<input type="number" step=".1" v-model.number="scanRoom.x" @change="previewScan"></label><label>中心 Z / 米<input type="number" step=".1" v-model.number="scanRoom.z" @change="previewScan"></label></div>
+    <div class="bar"><button class="link" @click="scanRoom.turns=(scanRoom.turns+1)%4;positionScan()">旋转 90°</button><button class="deleteScan link" v-if="editAt>=0" @click="removeScan">删除该房间</button><button v-else class="link" @click="cancelScan()">重新选片</button></div>
+    <small class="scanWarning" v-if="roomOverlap">房间重叠，请更改放置方向或坐标。</small>
+    <button class="primary applyScan" :disabled="!scanValid||roomOverlap||savingScan" @click="saveScan">{{editAt>=0?'保存修改':drafts.length>1?'保存全部 '+drafts.length+' 个房间':'保存到我的家'}}</button>
+   </div>
+  </div>
+ </template>
+ <p v-if="scanError" class="scanWarning" role="alert">{{scanError}}</p>
+ <div class="scanFoot">{{scanPage==='review'?'墙面影像含前景物体。保存后，影像、点云和缩略图留在此浏览器。请勿用于施工测量。':'连续拍摄多个房间 · 最长 90 秒 · 最大 450 MiB · 临时视频处理后删除'}}</div>
+</dialog>
+ <dialog ref="roomDialog" class="houseDialog" @cancel="$refs.roomDialog.close()"><div class="bar"><h2>房间设置</h2><button @click="$refs.roomDialog.close()" aria-label="关闭"><i-c n="X"></i-c></button></div>
+ <p>调整户型比例并给房间命名。配对设备会同步房间名称。</p>
+ <label>右侧区域宽度<input type="range" min="-.6" max=".6" step=".05" v-model.number="draftShape.side" dir="rtl"><output>{{Math.round((3-draftShape.side)*10)}}%</output></label>
+ <label>后排区域深度<input type="range" min="-.6" max=".6" step=".05" v-model.number="draftShape.depth"><output>{{Math.round((3.34+draftShape.depth)/7.14*100)}}%</output></label>
+ <label><input type="checkbox" style="flex:none" v-model="draftShape.mirror">左右镜像</label>
+ <label v-for="(n,i) in draftRooms">{{(draftShape.mirror?['右前','右后','中后','左后','左前']:['左前','左后','中后','右后','右前'])[i]}}<input v-model="draftRooms[i]" maxlength="8"></label>
+ <div class="bar"><button class="link" @click="resetRooms">恢复默认</button><button class="primary" @click="saveRooms">保存设置</button></div></dialog>
+ <dialog ref="pairDialog" class="houseDialog" @cancel.prevent="closePair">
+  <div class="bar"><h2>连接家庭设备</h2><button aria-label="关闭" @click="closePair"><i-c n="X"></i-c></button></div>
+  <p v-if="networkError" class="warn">{{networkError}}</p>
+  <template v-if="!home.running">
+   <p>电脑与手机连接同一可信 WiFi。选择电脑的无线网卡地址，再开启家庭连接。只在所选网卡开放 HTTPS 端口 18764。</p>
+   <label>本机地址<select v-model="ipChoice"><option v-for="ip in home.ips">{{ip}}</option></select></label>
+   <p>声音采集页只发送设备名、房间、声音类别和强度。视频建模需使用单独的拍摄码。请征得在场人员同意。主控离开家庭声场约 3 分钟后，连接自动关闭。</p>
+   <div class="bar"><button class="link" @click="syncHome('interfaces')">刷新地址</button><button class="primary startLan" :disabled="!ipChoice||connecting" @click="syncHome('start',{ip:ipChoice,rooms})">开启家庭连接</button></div>
+  </template>
+  <template v-else>
+   <p>用「声无界」安卓采集端或手机浏览器扫码，选择房间后开启感知。每台设备需单独扫码。</p>
+   <img v-if="home.qr&&home.expires" class="pairQr" :src="home.qr" alt="手机配对二维码">
+   <div class="bar"><small>{{home.expires?'剩余 '+home.expires+' 秒':'二维码已过期'}}</small><button class="link" @click="syncHome('rotate')">刷新二维码</button></div>
+   <label v-if="home.url&&home.expires"><input readonly :value="home.url" ref="urlField" aria-label="一次性配对地址"><button class="link" @click="copyPair">复制</button></label>
+   <details><summary>证书提示或手机连不上？</summary><p>仅在可信网络核对主机地址和自签名证书指纹。无法确认时请停止连接。若手机不接受该证书，需使用受信任的 HTTPS 证书。校园网可能隔离设备，可改用个人热点。检查系统是否允许专用网络入站。</p><small>SHA-256　{{home.fp}}</small></details>
+   <div v-for="d in home.devices" class="bar paired"><span>{{d.name}} · {{d.moving?'位置待确认':rooms[d.room]}} · {{!d.online?'离线':d.active?'感知中':'待机'}}</span><button class="link" @click="syncHome('remove',{id:d.id})">移除</button></div>
+   <div class="bar"><button class="link warn" @click="stopHouse">关闭家庭连接</button><button class="primary" @click="closePair">完成</button></div>
+  </template>
+ </dialog>
+</section>
+<section v-if="tab==='me'" class="page mePage">
+ <div class="pageTitle"><h1>我的</h1><button class="link" @click="openDialog('prefs')"><i-c n="SlidersHorizontal"></i-c>偏好设置</button></div>
+ <div class="meGrid">
+  <div class="meCol">
+   <section class="profileCard">
+    <div class="userLine"><i-c n="Fingerprint"></i-c><div><h2>{{account||'本地账号'}}</h2><small>{{account?syncInfo:'游客也能使用感知和交流功能'}}</small></div><button v-if="account" @click="accountAction('logout')" :disabled="authBusy" class="link">退出登录</button></div>
+    <form v-if="!account" @submit.prevent="accountAction(authMode)" class="loginForm">
+     <label>账号<input required name="username" v-model.trim="username" autocomplete="username" minlength="2" maxlength="24" placeholder="输入账号"></label>
+     <label>密码<input required v-model="password" type="password" :autocomplete="authMode==='login'?'current-password':'new-password'" minlength="8" maxlength="128" placeholder="至少 8 位"></label>
+     <div class="loginRow"><button class="primary" :disabled="authBusy||!localService">{{authBusy?'请稍候':authMode==='login'?'登录':'注册并登录'}}</button>
+     <button type="button" class="link" @click="authMode=authMode==='login'?'register':'login';authInfo='';password=''">{{authMode==='login'?'注册账号':'已有账号，去登录'}}</button></div>
+     <small>账号保存在本机。登录后可在同一 WiFi 下同步日记和重点声音，游客记录单独保留。</small>
+    </form>
+    <div v-else class="pairBlock">
+     <h3>手机登录 <small>{{phoneCount}} 台已授权</small></h3>
+     <p>用安卓端「我的 → 扫码登录」连接。仅向自己的设备展示登录码，退出账号会撤销本次授权。</p>
+     <div class="loginRow"><select v-if="wifiList.length>1" v-model="wifiIP" aria-label="选择 WiFi 地址"><option v-for="ip in wifiList">{{ip}}</option></select>
+      <button class="primary" :disabled="authBusy" @click="accountAction('invite')">{{ticket?'刷新登录码':'生成登录码'}}</button>
+      <button class="link" v-if="phoneCount||ticket" @click="accountAction('revoke')">撤销授权</button></div>
+     <div v-if="ticket" class="ticket"><img :src="ticket.qr" alt="一次性手机登录码"><div><b>剩余 {{leftSecs}} 秒</b><p>登录码只能使用一次。与家庭声场共用局域网连接。</p><button class="link" @click="navigatorCopy">复制登录链接</button></div></div>
+    </div>
+    <p v-if="authInfo" role="alert" class="profileError">{{authInfo}}</p>
+   </section>
+   <section class="profileCard personalLinks">
+    <button @click="switchTab('diary')"><i-c n="BookOpen"></i-c><span>声音日记<small>回看错过的声音、出现时间和频次</small></span><i-c n="ChevronRight"></i-c></button>
+    <button @click="switchTab('learn')"><i-c n="AudioLines"></i-c><span>声音学习<small>让设备认识你家的门铃和常听到的声音</small></span><i-c n="ChevronRight"></i-c></button>
+   </section>
+  </div>
+  <section class="profileCard wearCard">
+   <h2>提醒与穿戴</h2>
+   <div class="watchStage" :class="{paired:watchOn}">
+    <div class="watchFace"><small>{{phoneTime}}</small><i-c :n="watchEvent?'BellRing':'Waves'"></i-c><b>{{watchOn?watchEvent?.label||'等待声音':'未连接'}}</b><small>{{watchEvent?(watchEvent.demo?'测试 ':'感知 ')+watchEvent.time:'模拟手表'}}</small></div>
+   </div>
+   <div class="meToggle" v-for="[k,t,v] in [['wrist','连接模拟手表',watchOn],['glow','屏幕边缘闪光',screenGlow],['vibrate','手机振动',haptic]]"><span>{{t}}</span><button class="switch" role="switch" :aria-label="t" :aria-checked="v" @click="k==='vibrate'?touch():setDevice(k)"><span></span></button></div>
+   <p>模拟手表接收本页实时感知的声音事件。选择「测试提醒」不会写入日记。手电筒提醒在安卓端开启。</p>
+   <button class="secondary testWrist" @click="simulate"><i-c n="BellRing"></i-c>测试提醒</button>
+  </section>
+ </div>
+</section>
+<div v-if="glowing" class="edgeGlow" aria-hidden="true"></div>
+<button v-if="tab==='learn'||tab==='diary'" class="link backMe" @click="switchTab('me')"><i-c n="ArrowLeft"></i-c>我的</button>
+<ar-lens v-if="tab==='talk'" initial="talk" embedded ref="conversation"></ar-lens>
+<section v-if="tab==='learn'" class="page">
+ <div class="pageTitle"><h1>个人声音学习</h1><button @click="switchTab('live')" class="secondary"><i-c n="Radio"></i-c>到雷达试试</button></div>
+ <div class="layout learnLayout">
+ <div class="box record">
+ <div class="bar"><h2>采集同一种声音</h2><small>只保留特征，不保存录音</small></div>
+ <input class="soundName" v-model="nameDraft" placeholder="给声音起个名字，例如「家里的门铃」" maxlength="18" aria-label="给声音起个名字">
+ <div class="recordArea">
+ <button :disabled="learning||clips.length>=6" class="micButton" @click="sample(false)" aria-label="录制样本"><i-c :n="learning?'AudioLines':'Mic'"></i-c></button>
+ <h2>{{learning?learnNote:'轻点录制 3 秒'}}</h2>
+ <p>在不同距离各录一次，建议采集 3 段。每段都要包含目标声。</p>
+ <progress v-if="recording" :value="percent" max="100"></progress>
+ <div class="row"><button class="link" :disabled="learning||clips.length>=6" @click="$refs.soundPick.click()"><i-c n="Upload"></i-c>从音频提取</button><input ref="soundPick" type="file" hidden accept="audio/*" @change="if($event.target.files[0])sample(false,$event.target.files[0]);$event.target.value=''"></div>
+ </div>
+ <p class="qualityLine" v-if="quality">{{quality}}</p><div class="cliprow"><button v-for="(v,i) in clips" @click="clips.splice(i,1)" :disabled="learning"><i-c n="AudioLines"></i-c>样本 {{i+1}}<i-c n="X"></i-c></button></div>
+ <div class="bar"><small role="status">{{!learning&&learnNote||'至少 2 段，最多 6 段'}}</small><button class="primary" :disabled="learning||!nameDraft.trim()||clips.length<2" @click="saveSample">保存声音</button></div>
+ </div>
+ <aside class="box library"><h2><i-c n="Fingerprint"></i-c>我的声音库 · {{library.length}}</h2>
+ <div v-for="(entry,i) in library" class="bar memory"><span>{{entry.name}}<small>{{entry.samples.length}} 段特征</small></span><button class="focusBtn" :aria-pressed="favorites.includes(entry.name)" @click="starSound(entry.name)">{{favorites.includes(entry.name)?'已关注':'重点提示'}}</button><button @click="forget(i)" aria-label="移除声音"><i-c n="Trash2"></i-c></button></div>
+ <p v-if="!library.length">还没有个人声音。可以从常听见的门铃、提示音或宠物叫声开始。</p>
+ <hr><h2>试一下匹配</h2><p>录制或导入一段新声音，比较声音特征。相似度仅供参考。</p>
+ <div class="row"><button class="secondary" :disabled="!library.length||learning" @click="sample(true)">录音匹配</button><button class="secondary" :disabled="!library.length||learning" @click="$refs.tryMatch.click()">导入匹配</button></div>
+ <input ref="tryMatch" type="file" hidden accept="audio/*" @change="if($event.target.files[0])sample(true,$event.target.files[0]);$event.target.value=''">
+ <h3 v-if="testNote" role="status">{{testNote}}</h3></aside>
+ </div>
+</section>
+<section v-if="tab==='diary'" class="page">
+ <div class="pageTitle"><h1>声音日记</h1><div class="row"><button class="secondary" @click="example=!example;resetDay()">{{example?'返回我的日记':'查看示例日记'}}</button><input aria-label="选择日期" type="date" v-model="day" @change="resetDay" :disabled="example"></div></div>
+ <div class="box bar permission"><div><h2>{{example?'示例数据 · 不写入本机记录':'记录感知到的声音'}}</h2><p>{{example?'下方使用虚构的 38 条事件展示统计效果。':'开启后记录声音类别、时间、时长和电平，方便回看错过的提醒。不会保存录音。'+(account?'已登录，事件将同步到本机账号。':'游客记录只在当前浏览器中。')+''}}</p></div><button v-if="!example" role="switch" aria-label="保存声音日记" class="switch" :aria-checked="saveDiary" @click="toggleDiary"><span></span></button></div>
+ <div class="layout diaryLayout">
+ <div class="box"><div class="bar"><h2>一天的声音</h2><small>事件数 · 平均电平</small></div>
+ <div class="hours">
+ <button v-for="h in dayStats.hours" :class="{picked:detailHour===h.i}" @click="detailHour=detailHour===h.i?null:h.i" :title="h.i+' 时，'+h.count+' 个事件'+(h.count?'，平均 '+h.level+' dBFS':'')"><span :style="{height:Math.max(2,h.count/dayStats.max*83)+'%'}"></span><small>{{h.i%3?'':String(h.i).padStart(2,'0')}}</small></button>
+ <svg v-if="todayItems.length" viewBox="0 0 960 180" preserveAspectRatio="none"><polyline :points="chartLine" fill="none" stroke="#bba3ff" stroke-width="3" stroke-linejoin="round"/></svg></div>
+ <div class="bar"><h2><i-c n="Sparkles"></i-c>{{summary?'AI 摘要':'统计摘要'}}</h2><button class="link" :disabled="!todayItems.length||summarizing" @click="summarize">{{summarizing?'本机生成中…':'生成 AI 摘要'}}</button></div><p>{{summary||overview}}</p><small v-if="summary">AI 生成，请与统计数据对照。{{overview}}</small>
+ </div>
+ <aside class="box types"><h2>声音占比</h2><p v-if="!todayItems.length">当天暂无记录</p><div class="type" v-for="([label,n],i) in dayStats.popular.slice(0,7)"><div class="bar"><span>{{label}}</span><small>{{n}} 次 · {{Math.round(100*n/todayItems.length)}}%</small></div><div :style="{background:['#67edcf','#89aaff','#d3adff','#fea87d'][i%4],width:100*n/todayItems.length+'%'}"></div></div></aside>
+ </div>
+ <div class="box entries"><div class="bar"><h2>{{detailHour===null?'事件记录':detailHour+' 时的事件'}} · {{chosenEvents.length}}</h2><button v-if="!example&&todayItems.length" class="link" @click="deleteDay">删除当天记录</button><button v-if="!example&&!todayItems.length" class="link" @click="switchTab('live')">前往实时感知</button></div>
+ <div class="extraTools" v-if="todayItems.length"><select v-model="filterDay" aria-label="按声音筛选"><option value="">全部声音</option><option v-for="[label] in dayStats.popular" :value="label">{{label}}</option></select><button :disabled="!chosenEvents.length" @click="dayCSV">导出筛选结果</button><span v-if="!chosenEvents.length">没有匹配的记录</span></div>
+ <div v-for="e in chosenEvents" class="entry"><time>{{new Date(e.time).toLocaleTimeString('zh-CN',{hour12:false})}}</time><span>{{e.label}} <small v-if="e.source">{{e.source}}</small></span><span>{{e.duration.toFixed(1)}} 秒</span><span>{{e.level}} dBFS</span></div></div>
+</section></main>
+<dialog ref="dialog" @click.self="$refs.dialog.close()">
+  <article>
+    <div class="dialog-head"><h2>{{dialog==='prefs'?'偏好设置':dialog==='touch'?'触觉反馈':'使用帮助'}}</h2><button @click="$refs.dialog.close()" aria-label="关闭"><i-c n="X"></i-c></button></div>
+    <template v-if="dialog==='prefs'">
+      <label v-for="[key,label,hint] in settings"><span>{{label}}<small>{{hint}}</small></span><button class="switch" role="switch" :aria-label="label" :aria-checked="$data[key]" @click="pref(key)"><span></span></button></label>
+    </template>
+    <template v-else-if="dialog==='touch'">
+      <p>开启后，每次进入新的声音事件时，手机会按对应节奏振动。需要设备振动硬件和浏览器支持。</p>
+      <p>有些电脑浏览器也提供振动接口，实际效果以设备为准。没有振动时，仍可以看声音标记和字幕。</p>
+      <button class="primary" @click="testTouch">试一试三次短振</button><p v-if="vibMsg">{{vibMsg}}</p>
+    </template>
+    <template v-else>
+      <h3>用眼睛听一段故事</h3>
+      <p>点击播放或选取时间线上的声音，拖动波形可以定位。切换原始画面与声景增强，对比标记和字幕。静音后仍可感受节奏。</p>
+      <p>四段示例使用 AI 插画、程序合成的音效和人工编排的标记，画面上的位置是示意。声音雷达会识别声音类型，标记不表示方向。打开影音工坊导入媒体，点「自动分析」生成双轨字幕。</p>
+      <h3>键盘操作</h3><p>空格播放或暂停，左右方向键快退或快进 5 秒，M 静音，C 切换字幕，F 全屏。</p>
+      <p>实时感知需要授权麦克风。若本地文件页不支持，请通过 localhost 或 HTTPS 打开。</p>
+    </template>
+  </article>
+</dialog>
+<ar-lens v-if="lens" ref="lens" :initial="lens" @exit="lens=''"></ar-lens>
+<div class="toast" v-if="message" role="status">{{message}}</div>
+</div>
+<script src="vendor/vue.global.prod.js"></script>
+<script src="vendor/icons.js"></script>
+<script src="sound.js"></script>
+<script src="listen.js"></script>
+<script src="sign-engine.js"></script><script src="sign-avatar.js"></script><script src="sign.js"></script>
+<script src="features.js"></script><script src="profile.js"></script><script src="studio.js"></script><script src="vendor/three.min.js"></script><script src="blueprint.js"></script><script src="apartment.js"></script><script src="home.js"></script><script src="emotion.js"></script><script src="room_view.js"></script><script src="scan.js"></script><script src="ar.js"></script><script src="access.js"></script><script src="main.js"></script>
+</body></html>

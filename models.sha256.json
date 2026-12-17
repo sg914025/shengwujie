@@ -1,0 +1,17 @@
+{
+  "声无界/models/csl.json": "a93e3e355d3a1d9f724f70c98958fc5a0a511f9db12ea071800a15bf7d3e1faa",
+  "声无界/models/csl.onnx": "dedabebbe23c20617dcf66edddedf2b6a8748cdadebefc1fc0fa7b63b3eef5d4",
+  "声无界/models/indoor.onnx": "573938dbaa0f3c8fb56bf32b89292821155f34ad0c8ed0dc256e49944058db03",
+  "声无界/models/model.int8.onnx": "c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51",
+  "声无界/models/tokens.txt": "f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc",
+  "声无界/models/m2etp/features.onnx": "c0249cece6fe80586cecc3a17962c3206bcd1ab4310a4f55002bb9adce44c253",
+  "声无界/models/m2etp/gloss.onnx": "e835f86f1b0aadb936303b42d05920382e4a9654d952ae5447985400ae5e7aea",
+  "声无界/models/m2etp/manifest.json": "2524286cadda21dc42b6350ce620ec74db944d8fc7cad6f324250ddfcbf5255b",
+  "声无界/models/m2etp/motion.onnx": "465e541f825576b126e4f7d96097597703733cdb23311d226524c3269bc0b229",
+  "声无界/models/m2etp/words.json": "c90a6b3bc134e82a87c524c72b403f1cf7d62c3c4daa6ecc7db69c6a02c86e00",
+  "安卓采集端/assets/csl/language.onnx": "c6a7691356de3f98f84850edf8c32606b2617fadeee00c08cbeba4583bfb1562",
+  "安卓采集端/assets/csl/manifest.json": "c21ffbe2c492adcdbae5c1ca70b151fcf694d9ca1219ca8f3d219e0eff45fe5c",
+  "安卓采集端/assets/csl/motion.onnx": "4fe95acfafc4d8fe8cf3d0bc9a30aa13c9498d88392f1aedfd3b8772a14f8b79",
+  "安卓采集端/assets/csl/spatial.onnx": "f516817d71deb245f83c89db8e0958c94b371da55cb0bae6c0793acb56bee738",
+  "安卓采集端/assets/csl/words.json": "a93e3e355d3a1d9f724f70c98958fc5a0a511f9db12ea071800a15bf7d3e1faa"
+}

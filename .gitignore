@@ -1,0 +1,24 @@
+# 张轩博
+__pycache__/
+*.pyc
+*.sqlite3*
+*.db
+*.p12
+*.keystore
+*.pem
+*.key
+*.apk
+.env
+.venv/
+.soundhome-signing/
+声无界/data/
+声无界/runtime/
+声无界/python/
+声无界/vision/
+声无界/models/*.onnx
+声无界/models/*.json
+声无界/models/tokens.txt
+声无界/models/m2etp/
+安卓采集端/assets/csl/
+check/*
+!check/sign-rules.cjs

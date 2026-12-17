@@ -1,0 +1,33 @@
+/* 声无界 · 张轩博 */
+.scanDialog{width:min(920px,94vw);max-width:94vw;max-height:92dvh;overflow:auto;padding:0 26px;color:#f1f7ff;background:#111a28;border:1px solid #314056;border-radius:20px}
+.scanDialog::backdrop{background:#040815bc;backdrop-filter:blur(6px)}
+.scanHeader,.scanFoot{padding:20px 0}.scanHeader{border-bottom:1px solid #293647;margin-bottom:24px}.scanHeader h2{font-size:20px}
+.scanHeader button{padding:5px}.scanDialog h3{font-size:21px;line-height:1.45}
+.scanDialog p,.scanDialog small,.scanDialog details,.scanFoot,.builtBar small{color:#acbdd2;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.scanDialog small,.scanFoot,.scanDialog details{font-size:13px}.scanFoot{border-top:1px solid #293647;margin-top:23px;padding:14px 0 18px}
+.scanGrid{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:26px;align-items:center}
+.tourShot video{position:static;height:auto;width:100%;border-radius:14px;background:#0b1017;aspect-ratio:1.6;display:block;margin-bottom:6px}
+.scanChoices{display:flex;flex-direction:column;gap:13px;min-width:0}
+.scanChoices>button{min-height:39px}.scanChoices .secondary,.scanChoices .primary{min-height:44px}
+.scanChoices label{display:flex;gap:6px;flex-direction:column;font-size:14px;color:#b8cbe1;min-width:0}
+.scanChoices .keepSize{flex-direction:row;align-items:center}
+.scanDialog input:not([type=checkbox]),.scanDialog select{min-width:0;width:100%;font:inherit;background:#0c131f;border:1px solid #35465e;padding:10px;color:white;border-radius:8px}
+.scanDialog input[readonly]{font-size:13px}.scanDialog summary{color:#70ebd2;cursor:pointer}
+.scanDialog .scanWarning,.scanDialog .deleteScan{color:#ffb88e}.scanDialog p.scanWarning{margin:18px 0;background:#352925;border:1px solid #754e39;padding:12px;border-radius:10px}
+.scanSize{display:flex;gap:9px}.scanSize>label{flex:1}
+.codePanel,.scanRun,.scanScene{background:radial-gradient(ellipse at 50% 50%,#243b53,#0b1320);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.codePanel{min-height:322px;gap:16px}.codePanel svg{width:62px;height:62px;color:#77eacf}.codePanel img{width:min(235px,80%);border-radius:9px}
+.scanRun{padding:30px 18px;gap:15px}.scanRun progress{accent-color:#65ebcf;width:min(84%,320px);height:11px}.scanOrbit{display:grid;place-items:center;width:113px;height:113px;position:relative;font-size:23px;color:#72ebcf}
+.scanOrbit:before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #36576b;border-top-color:#64f2cd;animation:scanRound 1.5s linear infinite}
+@keyframes scanRound{to{transform:rotate(360deg)}}.still .scanOrbit:before{animation:none}
+.reviewGrid{grid-template-columns:minmax(0,1.48fr) minmax(305px,1fr);align-items:start}
+.scanScene{height:334px;position:relative;overflow:hidden}.scanScene canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.scanScene small,.inspectTools{position:absolute;background:#081524d9;padding:5px 10px;border-radius:9px;font-size:12px}
+.scanScene small{bottom:10px;left:10px;pointer-events:none}.inspectTools{top:12px;right:12px;display:flex;gap:14px;padding:7px 13px}
+.scanShots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.scanShots img{width:100%;border-radius:5px;object-fit:cover;aspect-ratio:1.6}
+.scanBtn{color:#8bf9dd;border-color:#377165}
+.builtBar,.builtBar>div{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.builtBar{justify-content:space-between;margin:-4px 0 16px}.builtBar strong{font-size:15px}
+@media(max-width:760px){.scanDialog{padding:0 16px}.scanGrid{grid-template-columns:1fr;gap:16px}.scanHeader{padding:14px 0;margin-bottom:14px}.scanChoices{gap:9px}.tourShot video{max-height:185px}.scanDialog h3{font-size:18px}.scanScene{height:270px}.scanFoot{margin-top:16px}.codePanel{min-height:230px}.codePanel img{width:180px}.homePage .pageTitle .row{gap:6px}.homePage .pageTitle .row button{padding:8px;font-size:13px;white-space:nowrap}.builtBar,.builtBar>div{gap:9px}}
+@media(max-width:442px){.homePage .pageTitle .row button svg{display:none}.homePage .pageTitle .row button{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.scanOrbit:before{animation:none}}
+.roomModes{display:flex;gap:5px;font-size:13px}.roomModes button{padding:6px 10px;border-radius:7px;background:#17212f;color:#c8d8ec}.roomModes button[aria-pressed=true],.inspectTools button[aria-pressed=true]{color:#76f9da;background:#17403e}.inspectTools{gap:3px;padding:4px}.inspectTools button{padding:4px 7px;border-radius:5px}.scanDialog .scanFoot{line-height:1.6}

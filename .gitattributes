@@ -1,0 +1,10 @@
+* text=auto
+*.cmd text eol=crlf
+*.wasm binary
+*.jar binary
+*.aar binary
+*.task binary
+*.tflite binary
+*.png binary
+*.mp4 binary
+*.webm binary

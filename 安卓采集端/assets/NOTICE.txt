@@ -1,0 +1,36 @@
+声无界 · 安卓采集端
+作者 张轩博
+
+ZXing Core 3.5.3 © ZXing authors
+https://github.com/zxing/zxing
+LiteRT 1.4.1 © Google and The TensorFlow Authors
+https://github.com/google-ai-edge/LiteRT
+YAMNet TFLite © The TensorFlow Authors
+https://storage.googleapis.com/download.tensorflow.org/models/tflite/task_library/audio_classification/android/lite-model_yamnet_classification_tflite_1.tflite
+These components are distributed under Apache License 2.0. See LICENSE.txt and LiteRT-NOTICE.txt. Original labels included in the model. Chinese display names adapted from 声无界.
+
+MediaPipe Tasks Vision 0.10.22-rc.20250304 © Google and MediaPipe Authors.
+https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.22-rc.20250304
+See lens/vendor/LICENSE-MediaPipe.txt for the Apache 2.0 software license.
+MediaPipe models from Google AI Edge, unmodified
+https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
+https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+Three.js © Three.js Authors, Vue.js © Evan You and contributors, Lucide © Lucide contributors.
+See lens/vendor/LICENSE-Three.txt, LICENSE-Vue.txt and LICENSE-Lucide.txt.
+AR examples use AI-generated imagery. The 3D signing avatar and limited vocabulary are practice aids.
+
+ONNX Runtime Android 1.22.0 © Microsoft Corporation. MIT License.
+https://github.com/microsoft/onnxruntime/tree/v1.22.0
+See ORT-LICENSE.txt and ORT-ThirdPartyNotices.txt.
+
+CorrNet, Hu et al., CVPR 2023. CSL-Daily dev_30.60_CSL-Daily.pt and original gloss dictionary.
+https://github.com/hulianyuyy/CorrNet
+https://drive.google.com/file/d/1-aSKPe9cVkvHeiJuyQm3HlZ5u63CI-mm/view
+Original weights and vocabulary belong to their respective authors. Local evaluation only. No redistribution rights implied.
+模型本地转换、分段与移动端集成　张轩博
+
+M2ETP, Mean proximity sampling and multi-scale supervision interaction for continuous sign language recognition
+Original authors and weights: https://github.com/xhonghu/M2ETP-master
+https://huggingface.co/datasets/xhonghu/M2ETP/tree/main/csl-daily
+Local evaluation only. No redistribution rights implied. Conversion and Android integration: 张轩博

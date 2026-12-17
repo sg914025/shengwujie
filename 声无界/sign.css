@@ -1,0 +1,403 @@
+/* 声无界 · 面对面交流 · 张轩博 */
+.arLens.embedded{--mint:#73f1d2;display:flex;flex-direction:column;height:clamp(638px,calc(100dvh - 100px),840px);font:15px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;color:#f5f8fc;color-scheme:dark}
+.duet{flex:1;min-height:0;display:flex;flex-direction:column;--edge:#293545;--quiet:#a7b9ce;--card:#111b28;--raised:#1c2b3e}
+.duetTitle,.duetHead,.duetHud,.duetHud>span,.duetHud>div,.duetActions,.duetSeek,.duetSend,.duetShortcuts,.msgTools,.signCandidate,.duetMiss{display:flex;align-items:center;gap:9px}
+.duetTitle{padding:24px 0 20px;justify-content:space-between}
+.duetTitle h1{font-size:26px;margin:0;font-weight:650;white-space:nowrap}
+.duetTitle span,.duetStatus{color:var(--quiet);font-size:13px}
+.duetGrid{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(390px,1fr);gap:16px;flex:1;min-height:0}
+dialog .duetGrid{gap:0;grid-template-columns:minmax(0,1.4fr) minmax(396px,1fr)}
+.duetLeft,.duetRight{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative;background:var(--card);overflow:hidden}
+.embedded .duetLeft,.embedded .duetRight{border:1px solid var(--edge);border-radius:19px}
+dialog .duetRight{border-left:1px solid var(--edge)}
+.duetFrame{position:relative;flex:1;isolation:isolate;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,#23566a 0%,#132f43 52%,#0a1927 95%)}
+.duetFrame:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#9ee8ff45 1px,transparent 1px);background-size:23px 23px;mask-image:linear-gradient(90deg,#000,transparent 43%,transparent 57%,#000)}
+.duetFrame video,.duetFrame canvas{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.duetFrame video{object-fit:cover}.duetFrame video.mirrored{transform:scaleX(-1)}
+.duetFrame .pip{inset:auto 0 0 auto;width:34%;height:54%;border-radius:18px 0 0;background:linear-gradient(transparent,#081421b8)}
+.duetHud{position:absolute;inset:15px 15px auto;justify-content:space-between;pointer-events:none;z-index:3}
+.duetHud>span,.duetHud>div,.duetCaption,.widePrompt{border:1px solid #bddff52b;border-radius:12px;background:#071421de;backdrop-filter:blur(8px)}
+.duetHud>div{gap:0;pointer-events:auto}.duetHud>span{padding:9px 12px;color:var(--mint);font-size:14px;font-weight:600}
+.duetHud button{padding:0 10px;min-width:40px}
+.duetCaption,.duetFallback,.widePrompt{position:absolute;left:50%;transform:translateX(-50%);bottom:5%;max-width:90%;width:max-content;overflow-wrap:anywhere}
+.duetCaption{padding:10px 18px;font-size:clamp(21px,2vw,30px);max-height:46%;line-height:1.45;overflow:auto;font-weight:600;box-shadow:0 4px 15px #0003}
+.duetCaption small{display:block;color:var(--mint);font-size:13px;font-weight:500}
+.duetCaption.center,.duetCaption.flipped,.duetFallback{bottom:50%;transform:translate(-50%,50%);max-height:70%}
+.duetCaption.flipped{transform:translate(-50%,50%) rotate(180deg)}
+.duetCaption.big{font-size:clamp(30px,3.2vw,52px)}
+.hasVideo .duetCaption:not(.flipped){left:34%;max-width:62%}
+.widePrompt{top:68px;bottom:auto;padding:6px 12px}
+.duetTransport{padding:13px 22px 8px;background:#101c29;border-bottom:1px solid #253445}
+.duetGuide,.duetMiss{text-align:center;color:#d5e6f6;font-size:15px;justify-content:center}
+.duetMiss{padding:8px;color:#ffcf92}
+.duetSeek{margin-top:6px}.duetSeek input{flex:1;accent-color:var(--mint);height:22px;cursor:pointer}
+.duetSeek button{min-height:35px;font-size:14px;padding:0 9px}
+.duetActions{padding:14px 18px}
+.duetActions button{flex:1;min-height:48px;background:var(--raised)}
+.duet .voiceKey,.duet .arGo{color:#082622;background:var(--mint)}
+.duetActions button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #56d5b8}
+.duet .voiceKey[aria-pressed=true]{color:#ffd7ab;background:#493526;box-shadow:inset 0 0 0 1px #915e3d}
+.duetStatus{margin:-3px 14px 10px;line-height:1.5;text-align:center}
+@media(min-width:521px){.embedded .duetStatus{display:none}}
+.duetHead{padding:13px 18px;border-bottom:1px solid var(--edge)}
+.duetHead h2{margin:0 auto 0 0;font-size:18px;white-space:nowrap}
+.duetHead h2 small{font-size:13px;color:var(--quiet);font-weight:500}
+.duetHead button,.msgTools button{padding:0 8px;color:var(--quiet);font-size:13px;min-height:36px}
+.duetHead button:disabled{opacity:.48}
+.duetLog{overflow-y:auto;flex:1;min-height:0;padding:15px 18px;scrollbar-width:thin;overscroll-behavior:contain}
+.duetIdle{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px;min-height:100%;text-align:center}
+.duetIdle svg{width:34px;height:34px;color:var(--mint);margin-bottom:5px}
+.duetIdle strong{font-size:17px}.duetIdle span{font-size:14px;color:var(--quiet);line-height:1.8}
+.duetLine{display:flex;flex-direction:column;align-items:flex-start;margin:5px 0 12px;gap:5px}
+.duetLine.mine{align-items:flex-end}.duetLine small{color:var(--quiet);font-size:12px}.duetLine b{color:#fdd594;font-weight:500}
+.duetLine .duetText{white-space:pre-wrap;overflow-wrap:anywhere;display:block;max-width:90%;border-radius:4px 14px 14px;padding:10px 14px;background:#203147;font-size:17px;text-align:left;font-weight:500;user-select:text}
+.duetLine.mine .duetText{border-radius:14px 4px 14px 14px;background:#17403d;color:#e2fff9}
+.msgTools{gap:1px}.msgTools button{min-height:29px;font-size:12px;padding:0 6px}
+.duetCompose{padding:10px 16px 16px;border-top:1px solid var(--edge)}
+.duetShortcuts{margin-bottom:9px;gap:3px;justify-content:space-between}
+.duetShortcuts button,.duetDrawer button{font-size:14px;color:#c9d7e7;gap:6px;min-height:38px;padding:0 8px;font-weight:500}
+.duetShortcuts button[aria-expanded=true]{background:#1b403e;color:var(--mint)}
+.duetShortcuts svg,.duetHead svg,.duetSend svg{width:17px;height:17px}
+.duetDrawer{max-height:min(170px,21vh);overflow:auto;padding-bottom:9px}
+.duetDrawer button{background:var(--raised);white-space:normal;text-align:left;margin:3px;font-size:13px;padding:0 11px}
+.duetDrawer span{font-size:13px;color:var(--quiet);padding-left:8px}
+.duetInput{border:1px solid #35455b;border-radius:14px;background:#0b131f;padding:10px}
+.duetInput:focus-within{border-color:#6de4c8}
+.duetInput textarea{background:none;display:block;width:100%;resize:none;font:inherit;color:white;font-size:16px;line-height:1.55;border:0;padding:3px 4px;outline:none}
+.duetInput textarea::placeholder{color:#96a9bf}
+.duetSend{gap:3px;justify-content:flex-end;margin-top:6px}
+.duetSend button{font-size:14px;min-height:38px;padding:0 9px;color:#d1e0f0;gap:5px}
+.duetSend .arGo{color:#062924;padding:0 14px}.duetSend .whoKey{margin-right:auto;color:var(--mint);background:#172b34}
+.whoKey svg{width:14px;height:14px}
+.signCandidate{padding:9px 14px;border-top:1px solid var(--edge);background:#152935;gap:5px}
+.signCandidate button{padding:0 7px;min-height:36px;font-size:14px}
+.signCandidate span{flex:1;position:relative;font-size:16px;text-align:center;padding:6px 0}
+.signCandidate span i{position:absolute;height:2px;left:0;bottom:0;background:var(--mint)}
+.signCandidate .addSign{background:var(--mint);color:#082522}
+.duet.wide{position:fixed;inset:0;z-index:70;background:#091420}
+.duet.wide .duetTitle,.duet.wide .duetRight,.duet.wide .duetStatus{display:none}
+.duet.wide .duetGrid{display:flex;overflow:hidden}.duet.wide .duetLeft{flex:1;border:none;border-radius:0}
+@media(max-width:960px){
+ .arLens.embedded{height:auto;padding:0 0 22px}
+ .duetTitle{padding:14px 0}.duetTitle h1{font-size:21px}.duetTitle span{font-size:12px;text-align:right}
+ .duet:not(.wide) .duetGrid{display:flex;flex-direction:column;gap:0;overflow:auto}
+ .duet:not(.wide) .duetLeft,.duetRight{flex:none}
+ .embedded .duetLeft{border-radius:14px 14px 0 0}.embedded .duetRight{border-radius:0 0 14px 14px}
+ .duet:not(.wide) .duetFrame{flex:none;height:clamp(204px,33dvh,380px)}
+ .duetHud{inset:8px 8px auto;gap:3px}.duetHud>span{font-size:12px;padding:7px 9px;gap:4px}
+ .duetHud>div button{min-height:34px;min-width:30px;padding:0 6px;font-size:13px}.duetHud svg{width:16px;height:16px}
+ .duetTransport{padding:6px 11px}.duetGuide{font-size:13px}
+ .duetSeek{margin:0}.duetSeek button{min-height:30px;padding:0 5px}
+ .duetActions{padding:9px;gap:6px}.duetActions button{padding:0 5px;gap:5px;font-size:14px;min-height:42px}
+ .duetStatus{font-size:12px;margin:0 8px 7px}
+ .duetHead{padding:4px 12px;gap:3px}.duetHead h2{font-size:15px}
+ .duetHead button{min-height:33px;padding:0 6px}
+ .duetLog{flex:auto;min-height:52px;max-height:145px;padding:6px 12px}
+ .duetIdle{min-height:44px}.duetIdle strong,.duetIdle svg{display:none}.duetIdle span{font-size:13px;line-height:1.6}
+ .duetCompose{padding:6px 9px 9px}.duetShortcuts{margin-bottom:5px;justify-content:flex-start;gap:6px}
+ .duetShortcuts button{font-size:13px;min-height:32px;padding:0 7px}
+ .duetInput{padding:6px 7px}.duetInput textarea{height:38px;font-size:16px}.duetSend{margin:3px 0 0}.duetSend button{font-size:13px;padding:0 7px;min-height:35px}
+ .duetCaption{font-size:18px;padding:7px 10px}.duetCaption.big{font-size:24px}
+ .signCandidate{padding:6px}.signCandidate button{font-size:13px}
+ .duetLine .duetText{min-height:36px;padding:7px 10px;font-size:16px}
+}
+@media(max-width:520px){
+ .embedded .duetTitle span{display:none}.embedded .duetTitle{padding:12px 0}
+ .embedded .duetLeft:has(.duetActions){overflow:visible}
+ .embedded .duetGrid{margin-inline:-10px}
+ .duetHud>span small,.hasVideo .duetHud>span svg{display:none}
+}
+@media(max-height:525px) and (orientation:landscape){
+ .duet:not(.wide) .duetGrid{display:grid;grid-template-columns:minmax(0,1fr) 320px}
+ .duet:not(.wide) .duetFrame{flex:auto;height:auto;min-height:150px}
+ .duetRight,.duetLeft{overflow:auto}.duetLog{flex:1 0 66px}
+ .duetGuide{display:none}.duetStatus{margin:0;font-size:11px}
+}
+
+.streamBox{background:#112531;border-block:1px solid #2b4954;padding:8px 12px;overflow:auto;max-height:45%;flex-shrink:0}
+.streamTabs,.teachRow,.wordTray{display:flex;align-items:center;gap:5px}
+.streamBox button{padding:5px 10px;font-size:14px;min-height:34px;color:#cfdeef}
+.streamBox button[aria-pressed=true],.streamBox .wordTray button{background:#194540;color:#8bffe2}
+.streamTabs .teachKey,.teachRow span+button{margin-left:auto}
+.streamBox .signCandidate{background:none;padding:2px 0;border:0}
+.streamBox .signCandidate span{text-align:left;font-size:14px}
+.wordTray{padding:6px 0;flex-wrap:wrap;max-height:86px;overflow:auto}
+.wordTray span,.teachRow span,.teachBox p{color:#c0d3e3;font-size:13px;line-height:1.55}
+.streamBox .wordTray .unknown{color:#ffd189;background:#533a25}
+.streamBox .addSign,.streamBox .arGo{background:#6defcf;color:#061927}
+.teachRow{justify-content:space-between}
+.teachRow span{overflow-wrap:anywhere}
+.teachBox p{margin:5px 0}
+.streamBox input{width:100%;min-width:0;flex:1;border-radius:8px;border:1px solid #52747e;color:white;background:#0b1722;padding:8px 10px;font:inherit;font-size:16px}
+.streamBox button:disabled{opacity:.5}
+.duetRight:has(.streamBox){overflow:auto}
+.duetRight:has(.streamBox) .duetLog{min-height:85px}
+@media(max-width:960px){.streamBox{max-height:260px;padding:6px 10px}.streamBox button{font-size:13px;padding:4px 8px}.duetRight:has(.streamBox) .duetLog{min-height:46px;max-height:84px}}
+
+.clipPanel p,.clipPanel small{color:#bbd1de;font-size:13px;line-height:1.6;font-weight:400}
+.clipPanel input[hidden]{display:none}
+.clipMeter{height:3px;margin-top:8px;background:#274455}.clipMeter i{display:block;background:#6ef5da;height:100%}
+.clipOption{display:flex;align-items:center;gap:6px;padding-top:4px}
+.clipOption span{flex-shrink:0;color:#91adbc;font-size:13px}
+.clipOption button{flex:auto;white-space:normal;line-height:1.45;text-align:left;color:#80f7d6;background:#163c40}
+@media(min-width:961px) and (max-width:1250px),(max-width:480px){.duetShortcuts{gap:0;justify-content:space-between}.duetShortcuts button{padding:0 4px;font-size:13px}.duetShortcuts svg{display:none}}
+
+.framePref{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:5px 0 8px}
+.framePref button{font-size:13px}
+.clipPanel{max-height:55%}
+@media(max-width:960px){.clipPanel{max-height:312px}.clipPanel p{margin:5px 0}.clipPanel small{font-size:12px}.clipPanel .teachRow strong{font-size:15px}}
+
+.clipPanel .modelSwitch{display:flex;gap:4px;padding:3px;background:#0a1622;border-radius:11px;margin:6px 0}
+.clipPanel .modelSwitch button{flex:1;min-width:0;min-height:34px;padding:5px 2px;border-radius:8px;font-size:13px;color:#c5d8e4;white-space:nowrap}
+.clipPanel .modelSwitch button[aria-pressed=true]{background:#154c49;color:#88ffe4;font-weight:650;box-shadow:inset 0 0 0 1px #397f78}
+.clipPanel .modelSwitch button:disabled{opacity:.85}
+@media(max-width:960px){.clipPanel{max-height:390px}}
+.duetCaption mark{background:transparent;color:var(--mint);border-bottom:2px solid currentColor}
+.duetCaption mark.literal{color:#ffcf8c;border-bottom-style:dashed}
+.duet .voiceCatch{position:absolute;top:74px;right:16px;z-index:4;color:#bff9ee;background:#081622e8;border:1px solid #56847f;border-radius:18px;padding:7px 12px;font-size:13px;min-height:34px}
+.voiceSteps{position:relative;display:flex;align-items:center;gap:7px;overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}
+.voiceSteps button:first-child{margin-left:auto}.voiceSteps button:last-child{margin-right:auto}
+.duet .voiceSteps button,.duet .trySigns{flex:none;min-height:34px;padding:4px 13px;border:1px solid #34495b;background:#192939;border-radius:10px;color:#c7d9e8;font-size:14px;gap:5px}
+.duet .trySigns{color:var(--mint);margin-top:5px}
+.duet .trySigns svg,.duet .voiceSteps svg{width:16px;height:16px;margin:0}
+.voiceSteps button span{max-width:12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.duet .voiceSteps button.literal{border-style:dashed;color:#ffcf8c}
+.duet .voiceSteps button[aria-current]{background:#163d40;color:#91fbe1;border-color:#5de0c3}
+.duet .voiceSteps button.literal[aria-current]{background:#473627;color:#ffe0ad;border-color:#ffcd82}
+.liveSpeech{overflow-wrap:anywhere;color:#cedfee}
+.duetSeek input{min-width:0}
+@media(max-width:960px){
+ .duet .voiceCatch{top:51px;right:8px;font-size:12px;min-height:30px;padding:4px 9px}
+ .duet .voiceSteps button,.duet .trySigns{min-height:30px;padding:3px 10px;font-size:13px}
+ .duet .trySigns{margin-top:0}
+ .duetActions button.voiceKey{flex:1.22}
+ .duetCaption:not(.center,.flipped,.big){bottom:3%;max-height:34%;padding:5px 10px;line-height:1.32}
+}
+@media(max-width:385px){.duetActions button{font-size:13px;gap:3px}.duetActions button svg{width:16px}.duet .voiceKey svg{display:none}}
+/* 声无界 · AR 眼镜交流 · 张轩博 */
+.vsOpen,.vsOpen body{overflow:hidden}
+.duetTitle .vsPreview{color:#84eadb;border:1px solid #30605f;font-size:13px;margin-right:auto;min-height:34px;gap:6px}
+.vsPreview svg{width:16px}
+.duet .vsEnter{color:#9deeff;border:1px solid #316474;background:#112b39}
+dialog.arLens:has(.visor){width:100vw;height:100dvh;border:none;border-radius:0}
+.arLens:has(.visor)>.arTop{display:none}
+.arLens .duet.visor{
+ --sky:#8cf6ff;--ice:#bbf9ff;--rim:rgba(136,231,255,.38);--ink:#041322e8;
+ --pad:clamp(18px,3.6vw,70px);--top:max(env(safe-area-inset-top),24px);--base:max(env(safe-area-inset-bottom),24px);--dock:80px;
+ --floor:calc(var(--base) + var(--dock) + 20px);--hudSide:clamp(190px,20vw,350px);
+ position:fixed;inset:0;z-index:1200;color:#f4fcff;background:#030e1e;isolation:isolate;letter-spacing:.01em;
+}
+.visor .duetTitle,.visor .duetStatus,.visor .duetFrame:before,.visor .duetHud{display:none}
+.arLens .visor .duetGrid,.arLens .visor .duetLeft,.arLens .visor .duetFrame{
+ display:block;position:absolute;inset:0;width:100%;height:100%;overflow:hidden;border:none;border-radius:0;margin:0;padding:0;min-height:0
+}
+.arLens .visor .duetFrame{background:radial-gradient(ellipse at 50% 110%,#09657655,transparent 61%),linear-gradient(#020e20,#092e47)}
+.visor.vsScene .duetFrame:before{display:block;background:center center/cover url("assets/ar-meeting.png");mask-image:none}
+.visor:not(.vsScene):not(.hasVideo) .duetFrame:before{display:block;background:linear-gradient(90deg,#60ccf015 1px,transparent 1px),linear-gradient(#60ccf015 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(#000,transparent 47%,#000)}
+.visor .vsGlass{position:absolute;inset:0;pointer-events:none;background:
+ linear-gradient(180deg,#000e20eb 0%,#00172e8c 10%,transparent 27%,transparent 57%,#0011249c 82%,#000c1cf5),
+ radial-gradient(ellipse at 50% 43%,transparent 41%,#03263e38 68%,#001836c9 100%)}
+.vsGlass:before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 90px #00caff17,inset 0 0 2px #9eeeff8c}
+.arLens svg.vsRail{position:absolute;top:0;left:20%;width:60%;height:clamp(32px,5.6vh,60px);stroke:var(--sky);stroke-width:1;fill:none;filter:drop-shadow(0 0 5px #1ed4ff)}
+.vsRail path:nth-child(2){opacity:.5}.vsRail path:last-child{fill:#83f2ff}
+.vsTicks{position:absolute;top:26%;bottom:32%;width:13px;left:1.6%;background:repeating-linear-gradient(#c0fcff94 0 1px,transparent 1px 12px) left/5px 100% no-repeat,repeating-linear-gradient(#b4f6ffcd 0 1px,transparent 1px 60px);mask-image:linear-gradient(transparent,#000 23%,#000 77%,transparent)}
+.vsTicks+.vsTicks{left:auto;right:1.6%;transform:scaleX(-1)}
+.vsCorner{position:absolute;width:18vw;height:10vh;left:var(--pad);bottom:calc(var(--base) + 14px);background:linear-gradient(90deg,var(--sky),transparent) bottom left/100% 1px no-repeat,linear-gradient(transparent,var(--sky)) bottom left/1px 100% no-repeat}
+.vsCorner:after{content:"";position:absolute;bottom:-2px;width:36px;height:4px;background:var(--sky);box-shadow:0 0 8px #1adaff}
+.vsCorner+.vsCorner{transform:scaleX(-1);left:auto;right:var(--pad)}
+.vsAim{position:absolute;inset:46% auto auto 50%;transform:translate(-50%,-50%);width:46px;height:46px;background:radial-gradient(circle,#e9ffffdb 1.5px,transparent 2px)}
+.vsAim:before,.vsAim:after{content:"";position:absolute;inset:13px 0;border-inline:2px solid #c3fcffb8;border-radius:6px;filter:drop-shadow(0 0 2px #005771)}
+.vsAim:after{transform:rotate(90deg)}
+.vsTop,.vsTopActions,.vsIdentity,.vsSignals,.vsSignals span,.vsSheetHead,.vsRec,.vsStart{display:flex;align-items:center}
+.vsTop{position:absolute;z-index:7;top:var(--top);left:var(--pad);right:var(--pad);justify-content:space-between;pointer-events:none}
+.vsIdentity{gap:13px;font-size:20px;letter-spacing:.06em;text-shadow:0 1px 5px #00192c}
+.arLens .vsIdentity svg{width:40px;height:30px;color:var(--sky);filter:drop-shadow(0 0 6px #00d1f99e)}
+.vsTime{font:500 16px ui-monospace,Consolas,monospace;color:var(--ice);border-left:1px solid var(--rim);padding-left:15px}
+.vsTopActions{gap:7px;pointer-events:auto}
+.visor .vsTopActions button,.visor .vsRestore,.visor .voiceCatch,.visor .vsCandidate,.vsSignals button{
+ border:1px solid var(--rim);border-radius:12px;min-height:44px;color:#e8fbff;background:#011728c7;backdrop-filter:blur(16px);font-size:14px;padding:0 12px
+}
+.visor .vsTopActions button[aria-pressed=true]{background:#082432d9;color:var(--ice)}
+.vsSignals{position:absolute;left:var(--pad);top:calc(var(--top) + 54px);gap:13px;font-size:13px;font-weight:550;color:white;text-shadow:0 1px 4px #000}
+.vsSignals span{gap:6px;padding:5px 10px;border:1px solid #91cdea38;border-radius:6px;background:#001426ae}
+.vsSignals span.live{color:var(--sky);border-color:#64ffff61}
+.vsSignals span i{width:7px;height:7px;background:currentColor;border-radius:50%;box-shadow:0 0 8px currentColor}
+.vsSignals svg{width:15px;height:15px}
+.visor .vsNotice,.visor .vsStart,.visor .duetCaption:not(.flipped),.visor .duetFallback{
+ position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:56%;max-height:28%;bottom:var(--floor);
+ background:linear-gradient(114deg,#051728ec,#062536ec);border:1px solid #65dafa88;box-shadow:0 0 0 3px #0c425c54,0 6px 40px #0012204d;
+ backdrop-filter:blur(20px);border-radius:17px;padding:15px 26px;line-height:1.45;overflow:auto;z-index:2
+}
+.visor .duetCaption:not(.flipped){font-size:clamp(23px,2.25vw,40px);font-weight:600}
+.visor .duetCaption.big:not(.flipped){font-size:clamp(32px,3.1vw,56px)}
+.visor .duetCaption small{font-size:14px;color:#abeef7;margin-bottom:3px}
+.visor .duetCaption mark:not(.literal){color:var(--sky)}
+.visor .duetCaption.flipped{z-index:3}
+.visor .vsStart{font-size:16px;gap:14px;padding:9px 14px 9px 22px}
+.visor .vsStart button,.vsRec button{color:var(--sky);border:1px solid #38778b;background:#183b4c;min-height:38px}
+.visor .vsNotice{top:calc(var(--top) + 62px);bottom:auto;padding:8px 16px;font-size:14px;max-width:44%}
+.visor .voiceCatch,.visor .vsCandidate,.visor .vsRestore{position:absolute;top:calc(var(--top) + 58px);right:var(--pad);min-height:37px}
+.visor .vsCandidate{top:calc(var(--top) + 104px);max-width:36%;white-space:normal;word-break:break-all;max-height:84px;overflow:auto}
+.visor .vsRestore{top:auto;bottom:var(--floor);left:var(--pad);right:auto}
+.visor .duetFrame .duetActor,.visor .vsSigner{
+ position:absolute;inset:auto auto var(--floor) var(--pad);width:var(--hudSide);height:min(42%,calc(var(--hudSide)*1.26));
+ background:linear-gradient(180deg,#06233e00 0%,#0623396b 25%,#011b30ce 93%,#093551f0);border-radius:40% 40% 9% 9%;pointer-events:none;
+}
+.visor .duetFrame .duetActor{filter:drop-shadow(0 0 8px #29dff950);mask-image:linear-gradient(#000 87%,transparent 100%)}
+.visor .vsSigner{pointer-events:auto;display:flex;align-items:end;padding:0;background:none;border-radius:0;color:white}
+.visor .vsSigner:before,.visor .vsSigner:after{content:"";position:absolute;inset:auto 0 1% 0;height:10%;border:1px solid var(--sky);border-radius:50%;box-shadow:0 3px 12px #00cfff70,inset 0 -3px 8px #14c9ff50;border-top-color:transparent}
+.visor .vsSigner:after{inset:auto 9% -1% 9%;opacity:.64}
+.visor .vsSigner span{display:flex;align-items:center;gap:7px;z-index:1;padding:7px 15px;border-radius:9px 9px 4px 4px;background:#001b32ed;color:var(--sky);border:1px solid var(--rim);font-size:15px;line-height:22px}
+.visor .vsSigner small{color:white;font-size:12px}.visor .vsSigner svg{width:17px;height:17px}
+.visor .vsSigner i{position:absolute;bottom:-1px;width:42%;height:2px;background:#2c5d71;z-index:2}.vsSigner b{display:block;height:100%;background:var(--sky);box-shadow:0 0 8px #08eeff}
+.visor.vsRight .duetFrame .duetActor,.visor.vsRight .vsSigner{left:auto;right:var(--pad)}
+.visor.vsNoActor .vsStart,.visor.vsNoActor .duetCaption:not(.flipped){max-width:78%}
+.arLens .visor .duetActions{
+ position:absolute;bottom:var(--base);left:50%;transform:translateX(-50%);margin:0;padding:8px;
+ width:min(760px,90%);height:var(--dock);gap:6px;z-index:6;
+ background:linear-gradient(110deg,#051a30ef,#112e42ec 54%,#041629ed);border:1px solid #68dbff78;box-shadow:0 0 28px #00ceff18,inset 0 1px #94e1ff38;
+ backdrop-filter:blur(24px);border-radius:24px
+}
+.visor .duetActions button{position:relative;display:flex;flex-direction:row;gap:8px;flex:1;min-height:44px;height:100%;color:#e5f9ff;background:none;border-radius:16px;font-size:16px;padding:0 10px}
+.visor .duetActions button svg{height:22px;width:22px;color:var(--sky);display:block}
+.visor .duetActions .voiceKey{flex:1.25;color:#052333;background:linear-gradient(110deg,#89f6e1,#77e7ff);box-shadow:0 0 20px #35d1ff2e}
+.visor .duetActions .voiceKey svg{color:inherit}
+.visor .duetActions .voiceKey[aria-pressed=true]{color:#082b39;background:#8ff6e4;box-shadow:inset 0 0 0 2px white}
+.visor .duetActions .chosen,.visor .duetActions button:not(.voiceKey)[aria-pressed=true]{background:#195069;color:#d9ffff;box-shadow:inset 0 0 0 1px #5db9d8}
+.visor .duetActions small,.visor .vsDot{position:absolute;top:2px;right:4px;font-size:11px;padding:0 5px;border-radius:10px;color:var(--ice);background:#22546d}
+.visor .vsDot{background:var(--sky);width:7px;height:7px;padding:0}
+.arLens .visor .duetRight,.arLens .visor .duetTransport{
+ display:flex;position:absolute;z-index:8;right:var(--pad);bottom:var(--floor);width:min(404px,43vw);border-radius:20px;
+ max-height:calc(100% - var(--floor) - var(--top) - 60px);background:linear-gradient(135deg,#062336f7,#041429eb);
+ border:1px solid #74d6f995;backdrop-filter:blur(26px);box-shadow:0 10px 55px #0007,inset 0 1px 0 #b2faf935;
+ overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;flex-direction:column;min-height:0;isolation:isolate
+}
+.arLens .visor .duetTransport{left:var(--pad);right:auto;padding:0 15px 10px;width:min(406px,44vw);bottom:var(--floor)}
+.arLens .visor .duetTransport .duetGuide{display:block;font-size:14px;padding:6px 0}
+.visor .duetTransport .vsSheetHead{padding:0;margin:0 0 10px}
+.arLens .visor:not([data-sheet="actor"]) .duetTransport,
+.arLens .visor:is([data-sheet="actor"],[data-sheet=""]) .duetRight,
+.visor:not([data-sheet="log"]) :is(.duetHead,.duetLog),
+.visor:not([data-sheet="reply"]) .duetCompose,
+.visor:not([data-sheet="clip"]) .clipPanel,
+.visor:not([data-sheet="sign"]) .streamBox:not(.clipPanel){display:none}
+.arLens .visor[data-sheet="actor"] .duetFrame .duetActor,.arLens .visor[data-sheet="actor"] .vsSigner{bottom:calc(var(--floor) + 178px);height:min(36%,var(--hudSide))}
+.visor .vsSheetHead{justify-content:space-between;position:sticky;top:0;background:#082237;padding:5px 10px 5px 18px;flex:none;z-index:3;border-bottom:1px solid #6cceec3b}
+.vsSheetHead strong{font-size:17px;color:var(--ice)}
+.visor .vsSheetHead button{width:42px;padding:0}
+.visor .duetHead{padding:4px 10px}
+.visor .duetHead h2{font-size:14px}
+.visor .duetRight>*{flex-shrink:0}
+.arLens .visor .duetRight .duetLog{flex:auto;max-height:38vh;min-height:130px;padding:8px 14px}
+.visor .duetRight .duetCompose{padding:7px 12px 12px;border:none}
+.visor .duetRight .duetShortcuts{justify-content:space-between;gap:2px}
+.visor .duetRight .duetShortcuts button{padding:0 4px;font-size:14px}
+.visor .duetShortcuts svg{display:none}
+.visor .duetRight .streamBox{max-height:none;padding:10px 14px;background:transparent}
+.visor .duetRight .signCandidate{border-radius:10px}
+.visor .vsTools{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:14px}
+.vsTools p{grid-column:1/-1;margin:6px 2px;font-size:13px;line-height:1.65;color:#bbcedd}
+.visor .vsTools button{padding:0 5px;font-size:14px;min-height:46px;border:1px solid #63bcd641;background:#112e41}
+.visor .vsTools button[aria-pressed=true]{border-color:#46d7e2;background:#104155;color:var(--sky)}
+.visor .vsRec{padding:10px 14px;gap:12px;font-size:13px;color:#c4dce9}
+.visor .vsRec button{flex:none}
+.visor button:focus-visible{outline:2px solid white;outline-offset:-3px}
+@media(min-width:961px){
+ .visor:not([data-sheet=""],[data-sheet="actor"]) .duetCaption:not(.flipped){left:40%;max-width:30%}
+ .visor.vsRight:not([data-sheet=""],[data-sheet="actor"]) .duetRight{right:auto;left:var(--pad)}
+ .visor.vsRight:not([data-sheet=""],[data-sheet="actor"]) .duetCaption:not(.flipped){left:60%}
+ .visor[data-sheet="actor"] .duetCaption:not(.flipped){left:64%;max-width:48%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .visor .vsGlass,.visor .duetRight,.visor .vsTop,.visor .duetTransport{animation:vsEnter .22s ease-out}
+ .visor button{transition:background-color .15s,box-shadow .15s,scale .15s}
+ .visor button:active{scale:.96}
+ .visor .vsSignals .live i{animation:vsPulse 2.6s ease-in-out infinite}
+ @keyframes vsEnter{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
+ @keyframes vsPulse{50%{opacity:.6}}
+}
+@media(hover:hover){.visor button:hover:not(:disabled,.vsSigner){color:white;background:#1b5469;box-shadow:inset 0 0 0 1px var(--sky)}.visor .vsSigner:hover{background:none;filter:brightness(1.2)}}
+@media(max-width:960px){
+ .arLens .duet.visor{--pad:16px;--top:max(env(safe-area-inset-top),14px);--base:max(env(safe-area-inset-bottom),14px);--dock:72px;--hudSide:clamp(126px,28vw,200px)}
+ .visor .duetActions button{flex-direction:column;font-size:13px;gap:3px;padding:0 3px}
+ .visor .vsTopActions button span,.vsTime{display:none}
+ .visor .vsTopActions button{width:40px;min-height:40px;padding:0}
+ .vsIdentity{font-size:16px;gap:7px}.arLens .vsIdentity svg{width:30px}
+ .arLens svg.vsRail{height:12px;left:10%;width:80%}
+ .vsSignals{top:calc(var(--top) + 46px);font-size:12px;gap:6px}
+ .visor .vsNotice{top:calc(var(--top) + 86px);max-width:85%;font-size:13px}
+ .arLens .visor .duetRight,.arLens .visor .duetTransport{width:min(416px,calc(100% - 2 * var(--pad)));max-height:calc(100% - var(--floor) - var(--top) - 75px)}
+ .visor .voiceCatch,.visor .vsRestore,.visor .vsCandidate{font-size:12px;padding:0 8px;min-height:34px}
+ .visor .voiceCatch{top:calc(var(--top) + 43px)}
+ .visor .vsCandidate{top:calc(var(--top) + 85px)}
+ .visor .duetCaption:not(.flipped),.visor .vsStart{font-size:20px;max-width:62%;padding:10px 15px}
+ .visor .vsStart{font-size:14px}
+ .visor .duetCaption.big:not(.flipped){font-size:27px}
+ .duetTitle .vsPreview{white-space:nowrap;flex:none}
+}
+@media(max-width:720px) and (orientation:portrait){
+ .arLens .duet.visor{--pad:12px;--hudSide:clamp(116px,32vw,165px);--dock:70px;--floor:calc(var(--base) + var(--dock) + 12px)}
+ .duetTitle>span{display:none}
+ .duetTitle .vsPreview{margin:0 0 0 auto}
+ .arLens .visor .duetActions{width:calc(100% - 20px);padding:5px;gap:2px;border-radius:19px}
+ .visor .duetActions button{font-size:12px;padding:0 1px;border-radius:14px;gap:4px}
+ .visor .duetActions button svg{width:21px;height:21px}
+ .visor .duetActions small{font-size:10px;top:0;right:1px}
+ .visor .duetFrame .duetActor,.visor .vsSigner{bottom:calc(var(--floor) + 122px);height:calc(var(--hudSide)*1.28)}
+ .visor .vsSigner span{font-size:12px;padding:3px 7px;line-height:19px;gap:4px}.visor .vsSigner small{font-size:10px}.visor .vsSigner svg{width:14px;height:14px}
+ .visor .duetCaption:not(.flipped),.visor .vsStart,.visor.vsNoActor .duetCaption:not(.flipped),.visor.vsNoActor .vsStart{max-width:calc(100% - 26px);max-height:115px;padding:10px 15px}
+ .visor .vsStart{padding:8px 10px;gap:8px;font-size:13px}
+ .visor .vsStart button{padding:0 8px;min-height:36px;font-size:13px}
+ .visor .duetCaption small{font-size:12px}
+ .vsTopActions{gap:4px}
+ .visor .vsTopActions button{width:37px;min-height:38px}
+ .vsSignals{gap:5px;font-size:11px}.vsSignals span{padding:4px 6px}
+ .visor .vsRestore{bottom:calc(var(--floor) + 125px)}
+ .arLens .visor .duetRight,.arLens .visor .duetTransport{width:calc(100% - 24px);max-height:min(54dvh,calc(100% - var(--floor) - 68px));border-radius:17px}
+ .arLens .visor[data-sheet="actor"] .duetFrame .duetActor,.arLens .visor[data-sheet="actor"] .vsSigner{bottom:calc(var(--floor) + 184px);height:min(28%,calc(var(--hudSide)*1.3))}
+ .visor .vsTools{padding:10px}
+ .visor .duetRight .duetShortcuts button{font-size:13px}
+ .visor .vsCorner{display:none}
+ .visor .vsCandidate{max-width:50%;top:calc(var(--top) + 126px)}
+}
+@media(max-width:370px){
+ .visor .duetActions button{font-size:11px}
+ .visor .vsTopActions button{width:33px;min-height:36px}
+ .visor .vsTopActions button svg{width:17px}.vsIdentity{font-size:14px}
+ .visor .vsStart{font-size:12px;gap:4px}.visor .vsStart svg{display:none}
+ .visor .duetRight .duetShortcuts button{font-size:12px;padding:0 2px}
+ .visor .voiceCatch{top:calc(var(--top) + 78px)}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .arLens .duet.visor{--base:7px;--pad:14px;--top:6px;--dock:56px;--floor:70px;--hudSide:min(21vw,39vh)}
+ .arLens .visor .duetActions{width:min(740px,96%);padding:4px 6px;gap:3px;border-radius:16px}
+ .visor .duetActions button{font-size:13px;flex-direction:row;gap:4px;border-radius:12px}
+ .visor .duetActions button svg{width:18px;height:18px}
+ .visor .vsTopActions button{min-height:36px;width:37px}
+ .vsSignals{top:9px;left:155px}
+ .arLens .visor .duetRight,.arLens .visor .duetTransport{bottom:var(--floor);max-height:calc(100% - var(--floor) - 50px);width:min(360px,50vw)}
+ .visor .vsSheetHead{padding:0 6px 0 12px}.visor .vsSheetHead button{min-height:34px}
+ .visor .duetCaption:not(.flipped),.visor .vsStart{max-width:53%;padding:7px 12px}
+ .visor .duetCaption:not(.flipped){font-size:19px}
+ .visor .vsStart{font-size:13px}.visor .vsStart button{min-height:32px;padding:0 7px}
+ .visor .vsNotice{top:50px}.visor .voiceCatch{top:48px}.visor .vsCandidate{top:90px}
+ .visor .vsSigner span{font-size:12px;line-height:18px;padding:4px 6px}
+ .arLens .visor[data-sheet="actor"] .duetTransport{left:auto;right:var(--pad)}
+ .arLens .visor[data-sheet="actor"] .duetFrame .duetActor,.arLens .visor[data-sheet="actor"] .vsSigner{bottom:var(--floor);height:44%;left:var(--pad);right:auto}
+ .visor .vsCorner,.arLens svg.vsRail{display:none}
+}
+@media(max-height:560px) and (max-width:690px) and (orientation:landscape){.vsSignals{top:49px;left:var(--pad)}.visor .duetActions button svg{display:none}}
+.arLens .visor button.vsSigner:is(:hover,:focus,:active){background:transparent;box-shadow:none}
+.visor .vsInline{display:none}
+.duetIdle .trySigns+.trySigns{margin-left:8px}
+@media(max-width:960px){
+ .visor .vsInline{display:block;line-height:1.45;font-size:16px;padding:8px 14px;color:white;background:#092e43;max-height:76px;overflow:auto;overflow-wrap:anywhere}
+ .vsInline b{font-size:13px;color:var(--sky);margin-right:9px}
+ .visor .duetTransport .vsInline{margin-bottom:8px}
+}
+@media(max-width:720px) and (orientation:portrait){
+ .visor:not([data-sheet=""],[data-sheet="actor"]) :is(.vsSigner,.duetFrame .duetActor,.duetCaption,.vsStart){visibility:hidden}
+ .visor:not([data-sheet=""]) .vsCandidate{display:none}
+ .arLens .visor[data-sheet="actor"] .duetFrame .duetActor,.arLens .visor[data-sheet="actor"] .vsSigner{bottom:calc(var(--floor) + 226px);height:min(28%,calc(var(--hudSide)*1.3))}
+ .visor .vsSheetHead{padding-block:0}
+}

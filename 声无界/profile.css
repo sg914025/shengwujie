@@ -1,0 +1,68 @@
+/* 声无界 · 个人中心与移动导航 · 张轩博 */
+.wrap.head .mainNav{gap:clamp(13px,2.3vw,42px)}
+.mainNav em{display:none}
+.tools .myLogin{display:inline-flex;gap:6px;font-size:14px;color:#8debd9;max-width:110px;overflow:hidden;white-space:nowrap}
+.tools .myLogin svg{width:17px;flex:none}
+.tools .myLogin~span{display:none}
+.mediaHead,.mediaHead>div,.userLine,.loginRow,.meToggle,.ticket,.personalLinks button{display:flex;align-items:center;gap:14px}
+.mediaHead{padding-top:22px;justify-content:space-between}
+.mediaHead h1{font-size:24px}.mediaHead+div .title h1{font-size:19px}
+.mediaHead>div{padding:4px;gap:3px;background:#152131;border-radius:13px}
+.mediaHead button{padding:10px 17px;border-radius:10px;color:#aebfd0;font-weight:600;font-size:14px}
+.mediaHead button[aria-pressed=true]{color:#99f9df;background:#214342}
+.mePage{max-width:1050px;margin:0 auto 48px}
+.meGrid{display:grid;grid-template-columns:1.12fr 1fr;gap:20px;align-items:start}
+.meCol{display:grid;gap:16px}
+.meCol,.meGrid>*{min-width:0}
+.profileCard{background:#111a26;border:1px solid #283648;border-radius:21px;padding:24px}
+.profileCard h2{font-weight:640;font-size:20px;margin:0;overflow-wrap:anywhere}
+.profileCard h3{font-size:16px;margin:0 0 9px}
+.profileCard small,.profileCard p{display:block;line-height:1.65;font-size:13px;font-weight:400;color:#aabdd0;margin:4px 0 0}
+.profileCard .profileError{color:#ffbc96}
+.userLine>svg{flex:none;width:46px;height:46px;padding:10px;color:#7ef5d8;border-radius:14px;background:#17403f}
+.userLine>div{flex:1;min-width:0}
+.loginForm,.pairBlock{margin-top:20px}
+.loginForm label{display:block;color:#c3d3e1;font-size:14px;margin:14px 0}
+.loginForm input,.loginRow select{font:inherit;color:white;background:#0a121e;border:1px solid #304055;border-radius:11px;padding:12px}
+.loginForm input{margin-top:8px;display:block;width:100%;font-size:16px;box-sizing:border-box}
+.loginRow{flex-wrap:wrap;margin:16px 0 12px}.loginRow .primary{flex:1;min-width:118px;justify-content:center}
+.loginForm input:focus{outline:2px solid #50dac5}
+.ticket img{width:min(48%,190px);border:7px solid white;border-radius:12px}
+.ticket b{font-size:14px;color:#7fe7d9}.ticket .link{margin-top:6px}
+.personalLinks{padding:4px 22px}.personalLinks button{width:100%;text-align:left;padding:18px 0;font-size:17px}
+.personalLinks button+button{border-top:1px solid #293648}
+.personalLinks button span{flex:1;white-space:normal}
+.personalLinks svg{color:#82e7db;width:21px;height:21px}
+.meToggle{padding:12px 0;justify-content:space-between;border-bottom:1px solid #243244}
+.watchStage{margin:18px 0 8px;display:grid;place-items:center;height:212px;border-radius:16px;background:radial-gradient(ellipse,#263b51,#0b1523 78%);overflow:hidden;position:relative}
+.watchStage:before{content:"";position:absolute;width:92px;height:100%;background:repeating-linear-gradient(#2c4157 0 2px,#202e3e 3px 6px);border-inline:5px solid #293e52}
+.watchFace{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:43px;width:150px;height:161px;gap:5px;background:#080f1c;border:6px solid #435366;box-shadow:0 0 0 2px #122033,0 8px 16px #0009,inset 0 1px 3px #6a8aa9}
+.watchFace b{max-width:92%;font-size:16px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.watchFace:after{content:"";position:absolute;right:-10px;top:37px;width:5px;height:27px;border-radius:3px;background:#597288}
+.watchFace svg{width:29px;height:29px;color:#91accc}
+.watchStage.paired{background:radial-gradient(ellipse,#125f5c,#0c1a29 78%)}
+.paired .watchFace svg,.paired .watchFace b{color:var(--accent)}
+.wearCard p{margin:12px 0}.wearCard .testWrist{width:100%;justify-content:center}
+.backMe{margin-top:18px}
+.edgeGlow{pointer-events:none;position:fixed;inset:0;z-index:3000;box-shadow:inset 0 0 40px 10px #74f2dabb;border:5px solid #86ffdf;animation:edgePulse .85s ease-in-out both}
+@keyframes edgePulse{0%,100%{opacity:0}42%,65%{opacity:1}}
+@media(max-width:1100px){.tools{gap:12px}.tools b{display:none}.tools .myLogin{max-width:82px}.wrap.head .mainNav{gap:15px}}
+@media(max-width:950px){.wrap.head .mainNav>button>svg{display:none}.wrap.head .mainNav{gap:13px}.meGrid{gap:12px}.profileCard{padding:17px}.personalLinks{padding:0 17px}}
+@media(max-width:800px){
+ .wrap.head{display:flex;height:58px;justify-content:space-between;align-items:center}
+ .wrap.head .brand{font-size:19px;white-space:nowrap}.head .brand img{width:31px}
+ .head .tools{gap:14px}.head .tools button{display:inline-flex;height:42px;align-items:center}
+ .head .tools .myLogin{max-width:96px}
+ .wrap.head .mainNav{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,1fr);gap:0;height:auto;padding:5px 6px calc(6px + env(safe-area-inset-bottom));border-top:1px solid #2a394b;background:#0c1421f7;backdrop-filter:blur(20px);z-index:40}
+ .wrap.head .mainNav>button{height:55px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;position:relative}
+ .wrap.head .mainNav>button[aria-current]:after{display:none}
+ .wrap.head .mainNav>button[aria-current]{background:#13312f;border-radius:12px;color:var(--accent)}
+ .wrap.head .mainNav>button>svg{display:block;width:21px;height:21px}
+ .mainNav button>span{display:none}.mainNav button em{display:block;font-style:normal;font-size:12px}
+ #app{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+ .toast{bottom:calc(86px + env(safe-area-inset-bottom))}
+ .meGrid{grid-template-columns:minmax(0,1fr);gap:14px}.profileCard h2{font-size:18px}
+ .mediaHead h1{font-size:19px;white-space:nowrap}.mediaHead button{font-size:13px;padding:9px}.mediaHead{gap:5px;padding-top:14px}
+ .mediaHead+div .title h1{font-size:17px}
+ .loginRow{gap:12px}.userLine{gap:10px}
+}

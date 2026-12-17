@@ -1,0 +1,81 @@
+/* 张轩博 · 家庭声场 */
+@media(min-width:1091px){nav{gap:clamp(10px,1.32vw,23px)}.head{gap:18px}}
+@media(min-width:1091px) and (max-width:1250px){nav button{font-size:12px;gap:4px}nav button svg{width:16px}}
+@media(min-width:1251px) and (max-width:1380px){.head .tools b{display:none}}
+.homePage{padding-top:26px}
+.floorGrid{grid-template-columns:minmax(0,1fr) clamp(310px,24vw,360px);gap:20px}
+.houseStage{isolation:isolate;position:relative;padding:0;min-height:clamp(485px,43vw,638px);overflow:hidden;background:radial-gradient(ellipse at 55% 55%,#243c53 0,#18283b 52%,#101824 91%);border-color:#2a3b4c}
+.houseStage:before{content:"";position:absolute;inset:-20%;background-image:linear-gradient(0deg,#8ecbff0c 1px,transparent 1px),linear-gradient(90deg,#8ecbff0c 1px,transparent 1px);background-size:35px 35px;transform:rotate(-12deg) skew(15deg);pointer-events:none}
+.houseStage canvas,.floorPins{position:absolute;inset:0;width:100%;height:100%}
+.houseStage canvas{touch-action:none;cursor:grab;filter:drop-shadow(0 22px 16px #040a18a1)}
+.houseStage canvas:active{cursor:grabbing}
+.floorPins{pointer-events:none}
+.floorPins button{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;font-size:13px;font-weight:600;z-index:1}
+.floorPins .pinLabel{display:flex;align-items:center;gap:6px;position:relative;padding:7px 12px;border:1px solid #ffffff40;line-height:1.2;border-radius:20px;color:#fff;background:#0f2334e8;white-space:nowrap;box-shadow:0 4px 10px #07142845}
+.pinLabel i{height:6px;width:6px;background:#96b0c1;border-radius:50%}.selected .pinLabel{border-color:#6ef8d6;color:#96ffe8}.selected i{background:var(--a)}
+.rings .pinLabel{background:#ffcf83;border-color:#ffe4b5;color:#402810;font-size:14px;box-shadow:0 0 20px #ffb7579e}
+.rings i{background:#ab561a}.rings strong{padding-left:7px;border-left:1px solid #bd7d36;max-width:100px;text-overflow:ellipsis;overflow:hidden}
+.ripples{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;transform:translateY(19px) scaleY(.64)}
+.ripples b{position:absolute;width:142px;height:142px;border-radius:50%;border:3px solid #ffc15a;background:#ffbc4330;box-shadow:0 0 22px #ff970065,inset 0 0 15px #ffba3e;animation:houseRing 2.8s ease-out infinite}
+.ripples b:nth-child(2){animation-delay:-.93s}.ripples b:nth-child(3){animation-delay:-1.86s}
+@keyframes houseRing{0%{transform:scale(.22);opacity:1}100%{transform:scale(1.35);opacity:0}}
+.still .ripples b{animation:none}.still .ripples b:nth-child(2){transform:scale(.68)}
+.floorSwitch,.floorTools,.flatBtn{position:absolute;display:flex;background:#0b1421e8;border:1px solid #344457;border-radius:11px;padding:4px;z-index:2;color:#c7d2e1;font-size:13px}
+.floorSwitch{left:18px;top:17px}.floorSwitch button,.flatBtn{border-radius:8px;padding:7px 15px}
+.floorSwitch button[aria-pressed=true]{background:#294551;color:#8cfce6;font-weight:600}
+.flatBtn{right:18px;top:17px}.floorTools{right:18px;bottom:17px}
+.floorTools button{width:36px;height:32px;font-size:20px}.floorTools svg{width:16px}
+.floorHint{position:absolute;bottom:26px;left:22px;color:#b7c8d9;font-size:13px;pointer-events:none}
+.homeFeed{display:flex;flex-direction:column;gap:17px;padding:22px}
+.homeFeed h2,.houseBottom h2,.houseDialog h2{font-size:17px}
+.roomRead{border-block:1px solid #2c3746;padding:17px 0}
+.roomName{font-weight:600;display:flex;align-items:center;justify-content:space-between;color:#c9d7eb}
+.roomName span,.eventRows time{color:#a3b1c3;font:13px Consolas,monospace}
+.roomRead h3{color:#ffcf83;font-size:28px;display:flex;align-items:center;gap:12px;margin:9px 0 5px;overflow-wrap:anywhere}
+.roomRead svg{width:26px;height:26px}.eventRows{overflow:auto;max-height:244px;scrollbar-width:thin;margin-top:-6px}
+.eventRows button{display:grid;grid-template-columns:26% 1fr auto;gap:5px;text-align:left;width:100%;height:44px;border-bottom:1px solid #262e3b;font-size:14px}
+.eventRows button span,.eventRows button b{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-weight:500}
+.eventRows span{color:#aebdd2}.eventRows .highlight b{color:#ffcf83}
+.homeActions,.homeFeed>.secondary{margin-top:auto}.homeActions button{flex:1;white-space:nowrap;padding:9px 10px}
+.houseBottom{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:22px 0;flex-wrap:wrap}
+.houseBottom small{font-size:14px;font-weight:400;color:var(--a);margin-left:8px}.houseBottom p{margin-top:7px;color:var(--muted);font-size:14px}
+.houseDialog{width:min(460px,94vw);padding:25px;max-height:90dvh;overflow:auto}
+.houseDialog label,.houseDialog .paired{display:flex;align-items:center;gap:15px;margin:14px 0;font-size:14px}
+.houseDialog p,.houseDialog details{font-size:14px;color:#b6c4d6;line-height:1.7;margin:14px 0;overflow-wrap:anywhere}
+.houseDialog input,.houseDialog select{font:inherit;padding:9px;flex:1;min-width:0;color:white;background:#111822;border:1px solid #394659;border-radius:7px}
+.houseDialog .warn{color:#ffb892}.houseDialog summary{cursor:pointer;color:var(--a)}
+.houseDialog .pairQr{display:block;width:min(215px,100%);margin:10px auto;border-radius:10px}
+.fallback .floorPins{inset:20% 5%;width:90%;height:60%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.fallback .floorPins button{position:static;transform:none;background:#365469;grid-row:1;border-radius:7px}.fallback .floorPins button:first-child{grid-column:span 2;grid-row:2}.fallback .floorPins button:last-child{grid-row:2}
+@media(max-width:1000px){.floorGrid{grid-template-columns:1fr}.houseStage{min-height:clamp(350px,72vw,630px)}.eventRows{max-height:183px}.homeFeed{gap:12px}}
+@media(max-width:650px){.homePage .pageTitle{align-items:stretch;flex-wrap:wrap;gap:15px;margin-bottom:15px}.homePage .pageTitle .row{width:100%}.homePage .pageTitle button{flex:1}.floorPins .pinLabel{font-size:11px;padding:5px 7px;gap:4px}.pinLabel i{display:none}.rings .pinLabel{flex-direction:column}.rings strong{padding:0;border:none}.ripples b{width:80px;height:80px}.floorHint{font-size:11px;left:12px}.floorTools,.flatBtn{right:10px}.floorSwitch{left:10px}.floorTools button{width:29px}.floorGrid{gap:14px}.homeFeed{padding:17px}.homeFeed h3{font-size:23px}.houseDialog{padding:18px}}
+/* 语气使用颜色与可读标签双重区分。 */
+.speechPanel{margin:0 0 20px;border:1px solid #304253;border-radius:17px;background:linear-gradient(110deg,#141f2d,#101620);padding:17px 22px}
+.speechHead,.toneActions,.toneExamples,.movieOptions>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.speechHead{justify-content:space-between}.speechHead h2{font-size:17px}
+.speechHead small,.speechPanel details,.talkLabel{font-size:13px;color:#acbbce}
+.speechPanel details{margin-top:15px;line-height:1.9}.speechPanel summary{cursor:pointer}
+.toneActions{gap:8px}.toneActions button,.toneExamples button{font-size:13px;line-height:1.45;padding:5px 12px;border-radius:8px;border:1px solid #354252;color:#c2cde0;background:#192332}
+.toneActions button[aria-pressed=true]{border-color:#2d605b;background:#123735;color:#80f1d6}
+.toneExamples{gap:7px}.toneExamples button{padding:4px 10px}
+.speechLine{margin:14px 0 18px;min-height:47px;display:flex;align-items:center;gap:12px;font-size:clamp(22px,2vw,32px);line-height:1.5;font-weight:600;overflow-wrap:anywhere}
+.large .speechLine{font-size:clamp(27px,2.45vw,42px)}
+.speechIdle{color:#c4d2df;font-size:19px;font-weight:400}
+.toneWord b{font-size:.62em;border:1px solid currentColor;padding:3px 8px;border-radius:6px;vertical-align:.15em;margin-right:12px;font-weight:500;white-space:nowrap}
+.toneWord{color:#fff}.caption .toneWord{background:#0b111ceb;max-width:100%;overflow-wrap:anywhere}.caption .ambient{display:table;font-size:.75em;color:#8dfae0;margin:0 auto 6px}
+[data-tone="开心"]{--feel:#ffda74;--reveal:joyIn .32s ease-out}
+[data-tone="愤怒"]{--feel:#ff9487;--reveal:angryIn .35s ease-out;font-weight:800!important}
+[data-tone="悲伤"]{--feel:#aac4e1;--reveal:sadIn .85s ease-out}
+[data-tone="紧张"]{--feel:#e4b1ff;--reveal:fearIn .46s ease-out}
+[data-tone="惊讶"]{--feel:#ffeb97;--reveal:joyIn .24s ease-out}
+[data-tone="反感"]{--feel:#a6dba4}
+.toneWord[data-tone],.toneExamples [data-tone],.talkLabel[data-tone],.heard[data-tone]{color:var(--feel,#f5f8ff)}
+.toneWord[data-tone="紧张"] b:last-of-type:before{content:"△ ";font-weight:bold}
+.toneWord[data-tone]:not(.still *){animation:var(--reveal,none)}
+@keyframes joyIn{from{transform:translateY(9px);opacity:.48}65%{transform:translateY(-2px)}}
+@keyframes angryIn{0%{transform:scale(.94)}40%{transform:scale(1.035)}78%{transform:scale(.992)}}
+@keyframes sadIn{0%{opacity:.2;transform:translateY(5px)}}
+@keyframes fearIn{0%,40%{transform:translateX(-2px)}20%,60%{transform:translateX(2px)}}
+.movieOptions{padding:14px 19px;margin:0 0 18px;border:1px solid var(--line);border-radius:13px;background:var(--box);font-size:15px}
+@media(max-width:680px){.speechPanel{padding:13px;margin-bottom:12px}.speechHead{gap:9px}.speechHead h2{font-size:15px}.speechHead h2 svg{display:none}.speechLine{margin:10px 0 14px}.speechHead small,.toneActions button,.toneExamples button{font-size:12px}.toneActions button,.toneExamples button{padding:4px 7px}.toneWord b{padding:2px 4px;font-size:.7em;margin-right:5px}.speechIdle{font-size:16px}.caption .toneWord{font-size:14px}.movieOptions{padding:12px}.movieOptions>div{gap:6px}.speechPanel .speechHead>small{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.toneWord,.ripples b{animation:none!important}}

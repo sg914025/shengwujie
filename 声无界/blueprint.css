@@ -1,0 +1,92 @@
+/* 声无界 · 张轩博。导航和户型画面独立于其余页面。 */
+header{position:relative;z-index:12}
+.head .mainNav{height:100%;display:flex;align-items:center;justify-content:center;gap:clamp(24px,3.4vw,60px);overflow:visible}
+.mainNav button{font-size:15px;gap:8px}
+.mainNav button svg{display:block;width:18px;height:18px}
+.mainNav>button,.mainNav .moreBtn{height:100%;white-space:nowrap}
+.mainNav>button[aria-current]:after,.moreBtn.current:after{content:"";position:absolute;inset:auto 0 0;height:2px;border-radius:2px;background:var(--accent)}
+.otherTabs{height:100%;position:relative}
+.otherTabs .moreBtn svg:last-child{width:14px;height:14px;transform:rotate(90deg);transition:transform .2s}
+.otherTabs .moreBtn[aria-expanded=true] svg:last-child{transform:rotate(-90deg)}
+.otherTabs .moreBtn:is(.current,[aria-expanded=true]){color:var(--accent);font-weight:600}
+.navFlyout{position:absolute;top:calc(100% - 6px);right:-22px;display:grid;grid-template-columns:1fr 1fr;padding:17px 10px 12px;min-width:314px;max-width:calc(100vw - 26px);background:#141c29;border:1px solid #304153;box-shadow:0 18px 50px #0009;border-radius:15px;text-align:left}
+.navFlyout section{padding:0 6px}
+.navFlyout section+section{border-left:1px solid #2a3648}
+.navFlyout h2{padding:0 12px 7px;color:#91a4bc;font-weight:500;line-height:1.5;font-size:12px;letter-spacing:.5px}
+.navFlyout button{display:flex;justify-content:flex-start;gap:10px;color:#e1eaf6;width:100%;height:43px;padding:0 12px;border-radius:8px;font-size:14px}
+.navFlyout button svg{color:#8da9bc}
+.navFlyout button:is(:hover,[aria-current]){background:#1b343e;color:var(--accent)}
+.navFlyout button:is(:hover,[aria-current]) svg{color:inherit}
+.navFlyout button[aria-current]:after{content:none}
+@media(max-width:1090px){.head .mainNav{gap:26px}.mainNav button{font-size:14px}}
+@media(max-width:925px){.head .mainNav{justify-content:space-evenly;gap:8px}.navFlyout{right:0}}
+@media(max-width:680px){
+ .wrap.head{height:97px;grid-template-rows:49px 48px}
+ .head .mainNav{gap:0;justify-content:space-between}
+ .mainNav>button,.otherTabs .moreBtn{font-size:13px;gap:4px}
+ .mainNav button svg{width:16px;height:16px}
+ .navFlyout{right:-5px;min-width:min(310px,calc(100vw - 28px))}
+}
+@media(max-width:410px){.mainNav>button svg,.mainNav .moreBtn svg:first-child{display:none}}
+.houseStage,.scanScene,.scanRun,.codePanel{
+ background:radial-gradient(ellipse at 49% 48%,#073858 0,#04233c 44%,#021328 77%,#010e1e);
+ border:1px solid #164864
+}
+.houseStage:before{content:none}
+.houseStage:after,.scanScene:after,.tourFrame span{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ box-shadow:inset 0 0 60px #00122772,inset 0 1px #52eaff29
+}
+.houseStage canvas{filter:drop-shadow(0 0 10px #00bdf334)}
+.houseStage .floorSwitch,.houseStage .floorTools,.houseStage .flatBtn,.scanScene .inspectTools{
+ background:#031a2bec;color:#baebff;border:1px solid #216489;border-radius:9px
+}
+.houseStage .floorSwitch button[aria-pressed=true],.scanScene .inspectTools button[aria-pressed=true],.builtBar .roomModes button[aria-pressed=true]{
+ color:#a0f8ff;background:#0e4661;box-shadow:inset 0 0 0 1px #2581a5
+}
+.houseStage .floorHint,.scanScene small{color:#a8d1e7;z-index:1;text-shadow:0 1px 5px #001220}
+.floorPins .pinLabel{
+ border:1px solid #28b3e4ad;border-radius:7px;background:#021728ed;color:#cffaff;
+ box-shadow:0 4px 10px #0008,0 0 13px #00d5ff22;max-width:162px;overflow:hidden;text-overflow:ellipsis
+}
+.floorPins .pinLabel i{background:#63f4ff;box-shadow:0 0 7px #00d9ff}
+.floorPins .selected .pinLabel,.floorPins button:hover .pinLabel{background:#053c54;border-color:#81f7ff;color:white}
+.floorPins .rings .pinLabel{background:#472203f2;border-color:#ffb652;color:#ffe4b7;box-shadow:0 0 14px #ff981968,0 4px 14px #0011209e}
+.floorPins .rings .pinLabel i{background:#ffe2ab;box-shadow:0 0 8px 3px #ff9000}
+.floorPins .rings strong{color:#fff4dc}
+.floorPins .rings{z-index:2}
+.floorPins .ripples b{border-width:1.6px;background:#ff991012;box-shadow:0 0 9px #ff890a99,inset 0 0 12px #ffb3268f}
+.scanDialog{background:linear-gradient(125deg,#0a2035,#081522 64%);border-color:#225377}
+.scanDialog .scanHeader{border-color:#203f54}
+.scanDialog .scanHeader h2 svg,.scanDialog .link,.scanDialog summary,.scanDialog .codePanel svg,.scanDialog .scanOrbit{color:#73e8ff}
+.scanDialog .primary{background:#62dffa;color:#001e31}
+.scanDialog .secondary{border-color:#2a5b75;background:#0e2d46;color:#daf5ff}
+.scanDialog button:not(:disabled):hover{color:#88edff;border-color:#83ecff}
+.scanDialog button.primary:not(:disabled):hover{background:#9df5ff;color:#002238}
+.scanDialog .scanOrbit:before{border-color:#13567b;border-top-color:#ffb348;box-shadow:0 0 15px #1ac5ff3b,inset 0 0 13px #21b9ff2e}
+.scanDialog .scanRun progress{accent-color:#41dfff}
+.scanDialog .scanScene{isolation:isolate}
+.scanScene .inspectTools{z-index:2}
+.tourFrame{position:relative;border:1px solid #2879a0;border-radius:14px;overflow:hidden;margin-bottom:6px}
+.tourFrame video{margin:0}
+.tourFrame span{inset:11px 11px 55px;--stroke:linear-gradient(#52eefe,#52eefe);background:var(--stroke) left top,var(--stroke) left top,var(--stroke) right top,var(--stroke) right top,var(--stroke) right bottom,var(--stroke) right bottom,var(--stroke) left bottom,var(--stroke) left bottom;background-repeat:no-repeat;background-size:18px 2px,2px 18px;border-radius:0;box-shadow:none}
+@media(max-width:650px){.floorPins .pinLabel{max-width:96px}.floorPins .rings strong{max-width:78px}.floorHint{bottom:27px}.scanScene .inspectTools{font-size:11px;right:6px;gap:1px}.scanScene .inspectTools button{padding-inline:5px}}
+/* 纯视觉多房间核对 */
+.walkReview{margin:0 0 14px}
+.walkRooms,.walkSteps,.levelSwitch{display:flex;align-items:center;gap:9px;overflow-x:auto;scrollbar-width:thin}
+.walkRooms button{flex:1;min-width:145px;text-align:left;justify-content:flex-start;border-radius:11px;border:1px solid #254b63;padding:7px;color:#b1c9df}
+.walkRooms button[aria-pressed=true],.levelSwitch button[aria-pressed=true]{background:#0a3a54;color:#8df4ff;border-color:#51cfe6}
+.walkRooms button span{display:grid;gap:3px;min-width:0}
+.walkRooms button b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.walkRooms img,.walkSteps img{width:64px;height:40px;object-fit:cover;border-radius:6px}
+.walkSteps{margin:12px 0 8px;font-size:13px;color:#ffcc90}
+.walkSteps>span,.walkSteps label{flex:none}
+.walkSteps label{display:flex;align-items:center;gap:9px;color:#cce5fd;margin-left:6px}
+.walkSteps select{padding:6px;color:#ffce8f;width:91px}
+.levelSwitch{position:absolute;z-index:3;top:18px;left:50%;transform:translateX(-50%);max-width:52%;gap:4px;border:1px solid #245875;border-radius:10px;padding:4px;background:#021526ea}
+.levelSwitch button{font-size:13px;white-space:nowrap;padding:7px 11px;flex:none;border-radius:6px;color:#b8dcf9}
+@media(max-width:740px){
+.levelSwitch{top:66px;max-width:94%}.levelSwitch button{font-size:12px;padding:5px 10px}
+.walkRooms button{min-width:132px}.walkRooms img{width:39px}.walkSteps{flex-wrap:wrap}.walkSteps>span{width:100%}.walkSteps label{gap:5px;margin:0}.walkSteps img{width:42px;height:30px}.walkSteps select{width:76px}.walkRooms button b{font-size:12px}
+}
+
