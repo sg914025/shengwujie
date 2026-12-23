@@ -59,7 +59,7 @@ final class Listener implements AutoCloseable {
         for(int i=0;i<count;i++)pcm[i]=(short)(Math.sin(2*Math.PI*880*i/16000)*8000*(i%6400<3500?1:0));
         return classify(pcm);
     }
-    interface Callback{void render(Sound s);}
+    interface Callback{void render(Sound s,short[] window);}
     void listen(Callback callback)throws IOException{
         int min=AudioRecord.getMinBufferSize(16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT);
         if(min<0)throw new IOException("audio");
@@ -74,7 +74,7 @@ final class Listener implements AutoCloseable {
                 if(n<=0)throw new IOException("read");
                 offset+=n;
                 if(offset==count){
-                    callback.render(classify(pcm));
+                    callback.render(classify(pcm),pcm.clone());
                     System.arraycopy(pcm,count/2,pcm,0,count/2);
                     offset=count/2;
                 }

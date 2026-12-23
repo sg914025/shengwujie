@@ -79,3 +79,34 @@
 .movieOptions{padding:14px 19px;margin:0 0 18px;border:1px solid var(--line);border-radius:13px;background:var(--box);font-size:15px}
 @media(max-width:680px){.speechPanel{padding:13px;margin-bottom:12px}.speechHead{gap:9px}.speechHead h2{font-size:15px}.speechHead h2 svg{display:none}.speechLine{margin:10px 0 14px}.speechHead small,.toneActions button,.toneExamples button{font-size:12px}.toneActions button,.toneExamples button{padding:4px 7px}.toneWord b{padding:2px 4px;font-size:.7em;margin-right:5px}.speechIdle{font-size:16px}.caption .toneWord{font-size:14px}.movieOptions{padding:12px}.movieOptions>div{gap:6px}.speechPanel .speechHead>small{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.toneWord,.ripples b{animation:none!important}}
+/* 全屋消息 · 张轩博 */
+@media(min-width:1001px){.homePage .floorGrid{grid-template-columns:minmax(0,1fr) clamp(336px,28vw,404px)}}
+.homePage .homeFeed{min-width:0;padding:18px 19px;gap:11px;background:linear-gradient(165deg,#142333,#101722 35%);border-color:#293c4f}
+.homeFeed .bar h2{display:flex;align-items:center;gap:9px}
+.homeFeed .bar svg,.chatStatus,.chatMeta b{color:#69ecd8}
+.chatStatus{font-size:12px;display:flex;align-items:center;gap:7px}
+.chatStatus:before{content:"";height:6px;width:6px;background:currentColor;box-shadow:0 0 9px #56f6cd80;border-radius:50%}
+.chatRoom,.chatMeta,.chatFilter,.chatInfo,.chatNoise{display:flex;align-items:center;gap:8px;font-size:13px}
+.chatRoom{padding:10px 12px;border-radius:10px;background:#16313b;color:#dfeffb;overflow-wrap:anywhere}
+.chatRoom b{color:#8ef9e5}.chatRoom :last-child,.chatMeta time,.chatFilter .chatSave,.chatInfo button{margin-left:auto;flex-shrink:0}
+.chatRoom time,.chatMeta time{font:13px Consolas,monospace;color:#aabfd1}
+.chatFilter{gap:5px}.chatFilter button{color:#b4c7df;padding:6px 10px;border-radius:8px;font-size:13px}
+.chatFilter button[aria-pressed=true]{background:#204044;color:#83f8e0}.chatFilter button:hover{background:#233243}
+.homeFeed .chatSearch{width:100%;font:inherit;font-size:14px;min-width:0;border:1px solid #2c4154;color:#edf7ff;border-radius:9px;background:#0d1521;padding:8px 12px}
+.chatSearch::placeholder{color:#91a6bd}.chatWindow{position:relative;min-height:315px;flex:1}
+.chatLog{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#405265 transparent;overflow-anchor:auto;padding-right:6px}
+.chatLog .chatLine{background:none;display:block;width:100%;text-align:left;padding:8px 6px;border-radius:9px;height:auto;overflow-wrap:anywhere;white-space:normal}
+.chatLog .chatLine:hover,.chatLog .chatLine[aria-pressed=true]{background:#1c2d41}
+.chatMeta{color:#edcd97;margin-bottom:6px}.chatMeta b{font-size:14px}
+.chatTone{font-size:12px;line-height:1.6;color:#a8cefb;padding:0 7px;background:#213550;border-radius:5px}
+.chatTone[data-feel="愉快"]{background:#403622;color:#ffe09a}
+.chatTone[data-feel="悲伤"]{background:#273140;color:#bdd0e4}
+.chatTone[data-feel="紧张"],.chatTone[data-feel="生气"]{background:#482b32;color:#ffb5ac}
+.chatTone[data-feel="惊讶"]{background:#342855;color:#d9c5ff}
+.chatQuote{display:inline-block;max-width:100%;padding:9px 13px;font-size:16px;line-height:1.55;color:#f1f7ff;background:#1f3044;border-radius:3px 13px 13px 13px}
+.chatNoise{font-size:15px;color:#ffd294}.chatNoise svg{width:16px;height:16px}
+.chatInfo{border-top:1px solid #2a3949;padding-top:9px;color:#acbfd2;font-size:12px}
+.chatInfo button,.chatRoom button{font-size:13px}
+.chatWindow .chatBack{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:#8ff5de;border-radius:30px;color:#0a2b29;font-size:13px;padding:7px 14px;box-shadow:0 4px 18px #0006}
+@media(max-width:1000px){.chatWindow{min-height:365px}.homePage .homeFeed{padding:15px}.homePage .houseStage{min-height:clamp(320px,61vw,530px)}}
+@media(max-width:420px){.chatFilter button{padding:6px}.chatMeta{flex-wrap:wrap}.chatRoom{flex-wrap:wrap}.chatRoom time{font-size:12px}.chatInfo{gap:2px}}

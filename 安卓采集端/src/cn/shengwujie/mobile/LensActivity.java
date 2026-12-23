@@ -129,7 +129,7 @@ public final class LensActivity extends Panel {
         if(ambient){
             listening=worker.submit(()->{
                 try(Listener engine=new Listener(getApplicationContext())){
-                    engine.listen(s->{if(s.score>=.22)handler.post(()->result(id,"line",s.label));});
+                    engine.listen((s,samples)->{if(s.score>=.22)handler.post(()->result(id,"line",s.label));});
                 }catch(Exception|LinkageError ex){handler.post(()->error(id,"无法启用本机声音模型，请检查麦克风"));}
             });
             return;

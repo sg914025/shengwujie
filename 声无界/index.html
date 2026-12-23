@@ -200,22 +200,34 @@
    <div class="floorTools" v-if="!noGL"><button title="旋转" aria-label="旋转" @click="homeCmd('turn')">↻</button><button title="放大" @click="homeCmd('in')">＋</button><button title="缩小" @click="homeCmd('out')">−</button><button title="复位" aria-label="复位" @click="homeCmd('reset')"><i-c n="RotateCcw"></i-c></button></div>
    <div class="floorHint">{{noGL?'平面模式 · 当前设备不支持 WebGL':flatView?'点选房间查看记录':'拖动旋转，滚轮缩放'}}</div>
   </div>
-  <aside class="box homeFeed">
-   <div class="bar"><h2><i-c n="Radio"></i-c>{{showingDemo?'声音演示':'家庭动态'}}</h2><small>{{showingDemo?'示例数据':onlineDevices.length+' 台在线'}}</small></div>
-   <div class="roomRead" aria-live="polite"><div class="roomName">{{mapNames[roomIndex]}}<span v-if="roomEvent">{{homeClock(roomEvent.at)}}</span></div>
-   <h3><i-c :n="['Users','Activity','AudioLines','Volume2','DoorOpen'][roomIndex]"></i-c>{{roomEvent?.label||'暂无声音'}}</h3>
-   <small>{{locText}}</small></div>
-   <div class="bar"><h2>最近声音</h2><button class="link" v-if="!followHome" @click="houseMode(showingDemo)">跟随最新</button><button v-else-if="!showingDemo&&houseEvents.length" class="link" @click="syncHome('clear')">清空</button></div>
-   <div class="extraTools" v-if="houseEvents.length"><button :aria-pressed="zoneOnly" @click="zoneOnly=!zoneOnly;if(zoneOnly)followHome=false">{{zoneOnly?'显示全部':'只看本房间'}}</button><button :disabled="!shownHouse.length" @click="zoneCSV">导出记录</button></div>
-   <div class="eventRows" v-if="houseEvents.length"><small v-if="!shownHouse.length">该房间暂无记录</small><button v-for="(e,i) in shownHouse" @click="selectZone(e.room)" :class="{highlight:i===0}" :key="e.at+'_'+i"><span>{{mapNames[e.room]}}</span><b>{{e.label}}{{e.ambiguous?' ?':''}}</b><time>{{homeClock(e.at)}}</time></button></div>
-   <p v-else>{{home.running?'在已连接设备上开启感知。声音出现时，房间会亮起。':'点击「连接设备」，用同一 WiFi 下的手机扫码。'}}</p>
-   <div class="row homeActions" v-if="showingDemo"><button v-if="!reduced" class="secondary" @click="demoPlaying=!demoPlaying"><i-c :n="demoPlaying?'Pause':'Play'"></i-c>{{demoPlaying?'暂停':'继续'}}</button><button class="secondary" @click="nextHouse">下一个声音<i-c n="ChevronRight"></i-c></button></div>
-   <button v-else class="secondary" @click="openPair"><i-c n="Smartphone"></i-c>添加采集设备</button>
+  <aside class="box homeFeed" aria-label="全屋消息">
+   <div class="bar"><h2><i-c n="Radio"></i-c>全屋消息</h2><small class="chatStatus">{{showingDemo?(demoPlaying&&!reduced?'演示中':'演示暂停'):onlineDevices.length+' 台在线'}}</small></div>
+   <div class="chatRoom"><b>{{mapNames[roomIndex]}}</b><span>{{roomEvent?.label||'暂无声音'}}{{roomEvent?.ambiguous?' · 位置待确认':''}}</span><button class="link" v-if="!followHome" @click="resetChat">跟随最新</button><time v-else-if="roomEvent">{{chatTime(roomEvent)}}</time></div>
+   <div class="chatFilter">
+   <button :aria-pressed="!onlyWords&&!zoneOnly" @click="resetChat">全部</button>
+   <button :aria-pressed="onlyWords" @click="onlyWords=!onlyWords">只看对话</button>
+   <button :aria-pressed="zoneOnly" @click="zoneOnly=!zoneOnly;if(zoneOnly)followHome=false">本房间</button>
+   <button class="chatSave" v-if="!showingDemo&&houseEvents.length" @click="clearChat">清空</button>
+   </div>
+   <input class="chatSearch" v-model="chatFind" type="search" aria-label="搜索全屋消息" placeholder="搜索原话、时间、房间或语气">
+   <div class="chatWindow">
+    <div ref="chat" role="log" aria-label="本次家庭记录，最新消息在下方" aria-relevant="additions" class="chatLog" tabindex="0" @scroll.passive="chatScroll">
+     <p v-if="!chatRows.length">{{houseEvents.length?'没有匹配的消息，试试其他关键词或筛选条件。':home.running?'在手机上开启声音感知。想看说话内容，请在采集端打开「对话转写」。':'点击「连接设备」，用同一 WiFi 下的手机扫码。'}}</p>
+     <button v-for="e in chatRows" :key="e.id" :aria-pressed="chatFocus===e.id" class="chatLine" @click="chatSelect(e)" :title="e.name+' · 点击查看房间'">
+      <span class="chatMeta"><b>{{mapNames[e.room]}}</b><span v-if="e.text" class="chatTone" :data-feel="e.tone">{{e.tone||'语气未知'}}</span><span v-if="e.ambiguous">位置待确认</span><time>{{chatTime(e)}}</time></span>
+      <span v-if="e.text" class="chatQuote">{{e.text}}</span><span v-else class="chatNoise"><i-c n="AudioLines"></i-c>{{e.label}}</span>
+     </button>
+    </div>
+    <button class="chatBack" v-if="reading" @click="jumpChat">{{unread?unread+' 条新消息':'回到最新'}} ↓</button>
+   </div>
+   <div class="chatInfo"><span>{{showingDemo?'示例对话':home.devices.filter(d=>d.online&&d.caption).length+' 台转写中'}} · 语气供参考</span><button class="link" :disabled="!shownHouse.length" @click="zoneCSV">导出记录</button></div>
+   <div class="row homeActions" v-if="showingDemo"><button v-if="!reduced" class="secondary" @click="demoPlaying=!demoPlaying"><i-c :n="demoPlaying?'Pause':'Play'"></i-c>{{demoPlaying?'暂停':'继续'}}</button><button class="secondary" @click="nextHouse">下一条<i-c n="ChevronRight"></i-c></button></div>
+   <button v-else class="secondary" @click="openPair"><i-c n="Smartphone"></i-c>{{home.running?'管理采集设备':'连接设备'}}</button>
   </aside>
  </div>
- <div class="houseBottom"><div><h2>采集设备 <small>{{onlineDevices.length}} 台在线</small></h2><p>{{networkError||'按设备所在房间估算声源区域，结果仅供参考。'}}</p></div>
+ <div class="houseBottom"><div><h2>采集设备 <small>{{onlineDevices.length}} 台在线</small></h2><p>{{networkError||(showingDemo?'演示使用示例消息，未打开麦克风。':locText)}}</p></div>
  <div class="row"><button class="secondary" @click="openPair" v-if="!home.devices.length"><i-c n="Plus"></i-c>添加设备</button>
- <button v-for="d in home.devices" class="secondary" @click="selectZone(d.room);showingDemo=false">{{d.moving?'位置待确认':rooms[d.room]}} · {{d.name}} · {{!d.online?'离线':d.active?d.level+' dBFS':'待机'}}</button></div></div>
+ <button v-for="d in home.devices" class="secondary" @click="houseMode(false);selectZone(d.room)">{{d.moving?'位置待确认':rooms[d.room]}} · {{d.name}} · {{!d.online?'离线':d.active?d.level+' dBFS':'待机'}}</button></div></div>
  <dialog ref="scanBox" class="scanDialog" @cancel.prevent="cancelScan(true)">
  <div class="bar scanHeader"><h2><i-c n="ScanRoom"></i-c>{{scanPage==='review'?'确认三维户型':'视频建模'}}</h2><button aria-label="关闭建模" @click="cancelScan(true)"><i-c n="X"></i-c></button></div>
  <div v-if="scanPage==='source'" class="scanGrid">
@@ -302,7 +314,7 @@
   <template v-if="!home.running">
    <p>电脑与手机连接同一可信 WiFi。选择电脑的无线网卡地址，再开启家庭连接。只在所选网卡开放 HTTPS 端口 18764。</p>
    <label>本机地址<select v-model="ipChoice"><option v-for="ip in home.ips">{{ip}}</option></select></label>
-   <p>声音采集页只发送设备名、房间、声音类别和强度。视频建模需使用单独的拍摄码。请征得在场人员同意。主控离开家庭声场约 3 分钟后，连接自动关闭。</p>
+   <p>默认只同步设备和声音事件。征得在场人员同意后，可在手机开启「对话转写」，短语音片段会发到这台电脑识别。关闭家庭连接会清除消息。视频建模需使用单独的拍摄码。主控离开家庭声场约 3 分钟后，连接自动关闭。</p>
    <div class="bar"><button class="link" @click="syncHome('interfaces')">刷新地址</button><button class="primary startLan" :disabled="!ipChoice||connecting" @click="syncHome('start',{ip:ipChoice,rooms})">开启家庭连接</button></div>
   </template>
   <template v-else>

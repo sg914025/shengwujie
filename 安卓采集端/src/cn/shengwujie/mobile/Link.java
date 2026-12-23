@@ -47,6 +47,9 @@ final class Link {
     }
     interface Progress {void set(int percent);}
     JSONObject send(String path,InputStream in,long length,Progress progress)throws Exception{
+        return send(path,in,length,progress,null);
+    }
+    JSONObject send(String path,InputStream in,long length,Progress progress,String ticket)throws Exception{
         HttpsURLConnection c=(HttpsURLConnection)new URL(origin+path).openConnection(Proxy.NO_PROXY);
         try{
             c.setSSLSocketFactory(tls);
@@ -58,6 +61,10 @@ final class Link {
             c.setRequestProperty("X-Home","1");
             c.setRequestProperty("Content-Type",progress==null?"application/json":"application/octet-stream");
             if(progress!=null)c.setRequestProperty("X-Scan",code);
+            if(ticket!=null){
+                c.setRequestProperty("X-Device",key);c.setRequestProperty("X-Caption",ticket);
+                c.setRequestProperty("Content-Type","application/octet-stream");c.setReadTimeout(15000);
+            }
             c.setDoOutput(true);
             c.setFixedLengthStreamingMode(length);
             try(OutputStream out=c.getOutputStream()){

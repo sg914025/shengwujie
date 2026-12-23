@@ -19,6 +19,66 @@ public final class MainActivity extends Panel {
     final Handler ui=new Handler(Looper.getMainLooper());
     final ExecutorService network=Executors.newSingleThreadExecutor(),audio=Executors.newSingleThreadExecutor(),transfer=Executors.newSingleThreadExecutor();
     Motion motion;
+    final ExecutorService words=Executors.newSingleThreadExecutor();
+    boolean captions;
+    volatile String token="";
+    String lastHistory="";
+    final ByteArrayOutputStream phrase=new ByteArrayOutputStream();
+    int quiet=0;
+    TextView transcription,history,voiceStatus;
+    void discardPhrase(){token="";phrase.reset();quiet=0;}
+    void setCaptions(boolean on){
+        discardPhrase();captions=on;history.setText("");lastHistory="";
+        transcription.setText(on?"关闭对话转写":"开启对话转写");
+        voiceStatus.setText(on?"请在感知页开启麦克风，手机放稳后确认房间。":"默认关闭。仅在开启后，才会把说话片段发到配对电脑识别。");
+        if(!on)detail.setText("对话转写已关闭");
+        sync();
+    }
+    void toggleWords(){
+        if(captions){setCaptions(false);return;}
+        if(!connected||link==null){note("请先与电脑配对。");return;}
+        new AlertDialog.Builder(this).setTitle("开启对话转写？")
+            .setMessage("请先征得在场人员同意。短语音将发给配对电脑，在全屋消息中显示原话和语气。本机只回看自己采集的对话。关闭家庭连接会清空记录。")
+            .setNegativeButton("取消",null).setPositiveButton("同意并开启",(d,w)->{if(connected&&link!=null)setCaptions(true);}).show();
+    }
+    void readOwn(JSONObject result){
+        if(!captions)return;
+        JSONArray list=result.optJSONArray("lines");
+        if(list==null){voiceStatus.setText("请把电脑主控更新到支持对话转写的版本。");return;}
+        StringBuilder b=new StringBuilder();
+        java.text.SimpleDateFormat clock=new java.text.SimpleDateFormat("HH:mm:ss",Locale.CHINA);
+        for(int i=0;i<list.length();i++){
+            JSONObject x=list.optJSONObject(i);if(x==null)continue;
+            int zone=x.optInt("room",-1);
+            String tone=x.optString("tone","");
+            b.append(clock.format(new Date((long)(x.optDouble("at")*1000)))).append("   ")
+             .append(zone>=0&&zone<rooms.length?rooms[zone]:"").append("   ").append(tone.isEmpty()?"语气未知":tone)
+             .append("\n").append(x.optString("text")).append("\n\n");
+        }
+        String text=b.toString().trim();
+        if(!lastHistory.equals(text)){lastHistory=text;history.setText(text);}
+    }
+    void collect(Listener.Sound s,short[] frame){
+        if(!captions||token.isEmpty()||!active||!connected||moving||link==null||SystemClock.elapsedRealtime()<acceptAfter){phrase.reset();quiet=0;return;}
+        boolean talk=s.label.matches(".*(说话|交谈|旁白|耳语|喊|语音|讲话).*");
+        if(!talk&&phrase.size()==0)return;
+        int from=phrase.size()==0?0:frame.length/2;
+        for(int i=from;i<frame.length;i++){phrase.write(frame[i]&255);phrase.write(frame[i]>>8);}
+        quiet=talk?0:quiet+1;
+        if(quiet<2&&phrase.size()<218400)return;
+        byte[] pcm=phrase.toByteArray();phrase.reset();quiet=0;
+        String t=token;Link dest=link;
+        voiceStatus.setText("正在电脑上转写…");
+        words.execute(()->{
+            if(!t.equals(token))return;
+            try{
+                JSONObject r=dest.send("/caption",new ByteArrayInputStream(pcm),pcm.length,null,t);
+                ui.post(()->{if(t.equals(token)){
+                    voiceStatus.setText(r.optInt("count")>0?"已同步到全屋消息 · 语气供参考":"这句话没听清，请靠近手机再试。");sync();
+                }});
+            }catch(Exception e){ui.post(()->{if(t.equals(token))voiceStatus.setText("转写未完成，请检查电脑连接和语音模型。");});}
+        });
+    }
     Alerts alerts;
     AccountSync account;
     LinearLayout talkPage,housePage,mePage,devicePage;
@@ -117,6 +177,13 @@ public final class MainActivity extends Panel {
         roomLabel=put(r,txt("位置感知",16,BRIGHT,true),-2,0,1);
         roomAction=put(r,btn("确认位置",true,v->chooseRoom()),46,0,0);
         sensors=label(position,"",13,MUTED,9);
+        LinearLayout transcript=card(devicePage,14);
+        label(transcript,"全屋消息  ·  本机对话",17,BRIGHT,0);
+        voiceStatus=label(transcript,"默认关闭。仅在开启后，才会把说话片段发到配对电脑识别。",13,MUTED,8);
+        transcription=put(transcript,btn("开启对话转写",false,v->toggleWords()),46,10,0);
+        put(transcript,btn("前往声音感知",false,v->page(0)),44,6,0);
+        history=label(transcript,"",15,BRIGHT,10);
+        history.setLineSpacing(dp(3),1);
         label(soundPage,"仅在前台采集，切换应用或锁屏后自动停止。",12,MUTED,13);
         put(soundPage,btn("测试本机声音模型",false,v->testModel()),48,14,0);
         videoPage=put(housePage,group(false),-2,0,0);
@@ -246,7 +313,7 @@ public final class MainActivity extends Panel {
             }
         });
     }
-    void invalidateRoom(){moving=true;pending=null;refresh();sync();}
+    void invalidateRoom(){discardPhrase();moving=true;pending=null;refresh();sync();}
     void updateRooms(JSONArray data){
         String[] next=new String[data.length()];for(int i=0;i<next.length;i++)next[i]=data.optString(i);
         if(!Arrays.equals(rooms,next)){rooms=next;room=0;invalidateRoom();}
@@ -257,11 +324,11 @@ public final class MainActivity extends Panel {
         new AlertDialog.Builder(this).setTitle("手机现在放在哪个房间？").setItems(current,(d,i)->{
             if(current!=rooms||link==null)return;
             if(!motion.steady()){note("检测到移动，请放稳后再次确认。");return;}
-            motion.reset();room=i;moving=false;pending=null;acceptAfter=SystemClock.elapsedRealtime()+1100;refresh();sync();
+            discardPhrase();motion.reset();room=i;moving=false;pending=null;acceptAfter=SystemClock.elapsedRealtime()+1100;refresh();sync();
         }).setNegativeButton("稍后确认",null).show();
     }
     void disconnect(){
-        Link old=link;link=null;connected=false;moving=false;pending=null;stopMic();refresh();
+        Link old=link;link=null;setCaptions(false);connected=false;moving=false;pending=null;stopMic();refresh();
         if(old!=null)network.execute(()->{try{old.post("/sync",new JSONObject().put("key",old.key).put("exit",true));}catch(Exception ignored){}});
     }
     void sync(){
@@ -269,21 +336,28 @@ public final class MainActivity extends Panel {
         Link l=link;busy=true;
         final JSONObject msg=new JSONObject();
         try{
-            msg.put("key",l.key).put("name",nick).put("room",room).put("active",active&&!moving).put("moving",moving).put("level",db);
+            msg.put("caption",captions).put("key",l.key).put("name",nick).put("room",room).put("active",active&&!moving).put("moving",moving).put("level",db);
             if(pending!=null&&active&&!moving)msg.put("event",new JSONObject().put("label",pending.label).put("score",pending.score).put("snr",pending.snr));
             pending=null;
         }catch(JSONException e){busy=false;return;}
         network.execute(()->{
             try{
-                JSONArray names=l.post("/sync",msg).getJSONArray("rooms");
+                JSONObject result=l.post("/sync",msg);JSONArray names=result.getJSONArray("rooms");
                 ui.post(()->{busy=false;if(link==l&&!isDestroyed()){
                     connected=true;updateRooms(names);refresh();
-                    if(moving!=msg.optBoolean("moving")||(active&&!moving)!=msg.optBoolean("active"))sync();
+                    if(captions&&msg.optBoolean("caption")){
+                        readOwn(result);
+                        if(active&&!moving&&room==msg.optInt("room")&&msg.optBoolean("active")){
+                            String next=result.optString("ticket","");
+                            if(!next.equals(token)){discardPhrase();token=next;if(!token.isEmpty())voiceStatus.setText("正在等待说话声 · 语气供参考");}
+                        }
+                    }
+                    if(captions!=msg.optBoolean("caption")||moving!=msg.optBoolean("moving")||(active&&!moving)!=msg.optBoolean("active"))sync();
                 }});
             }catch(Exception e){
                 ui.post(()->{busy=false;if(link==l&&!isDestroyed()){
-                    connected=false;
-                    if(e instanceof Link.Expired){link=null;moving=false;stopMic();note("主控已解除配对，请重新扫码。");}
+                    connected=false;discardPhrase();
+                    if(e instanceof Link.Expired){link=null;setCaptions(false);moving=false;stopMic();note("主控已解除配对，请重新扫码。");}
                     pending=null;refresh();
                 }});
             }
@@ -310,23 +384,23 @@ public final class MainActivity extends Panel {
         soundTitle.setText("正在聆听");mic.setText("停止声音感知");sync();
         task=audio.submit(()->{
             try(Listener engine=new Listener(getApplicationContext())){
-                engine.listen(s->ui.post(()->{
+                engine.listen((s,frame)->ui.post(()->{
                     if(id!=generation||!active)return;
-                    db=s.db;meter.update(db,true);level.setText(db+" dBFS");
+                    collect(s,frame);db=s.db;meter.update(db,true);level.setText(db+" dBFS");
                     soundTitle.setText(s.label);
                     boolean priority=account.stars.contains(s.label);
                     soundTitle.setTextColor(priority?GOLD:BRIGHT);
                     if(s.score>=.22){
                         alerts.emit(s.label,false);account.record(s);
                     }
-                    detail.setText((s.score>=.22?"置信度 "+Math.round(s.score*100)+"%   ·   ":"")+(moving?"位置待确认":connected?"已连接家庭声场":"仅本机识别"));
+                    detail.setText((s.score>=.22?"置信度 "+Math.round(s.score*100)+"%   ·   ":"")+(moving?"位置待确认":connected?(captions?"对话转写已开启":"已连接家庭声场"):"仅本机识别"));
                     if(s.score>=.22&&link!=null&&!moving&&connected&&SystemClock.elapsedRealtime()>acceptAfter){pending=s;sync();}
                 }));
             }catch(Exception|LinkageError e){ui.post(()->{if(id==generation){stopMic();note("无法采集，请检查麦克风占用或运行模型测试。");}});}
         });
     }
     void stopMic(){
-        generation++;if(task!=null)task.cancel(true);task=null;active=false;db=-96;pending=null;
+        discardPhrase();if(captions)voiceStatus.setText("麦克风已关闭，重新开启声音感知后继续转写。");generation++;if(task!=null)task.cancel(true);task=null;active=false;db=-96;pending=null;
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         alerts.stop();mic.setText("开启声音感知");soundTitle.setText("等待声音");soundTitle.setTextColor(BRIGHT);level.setText("麦克风已关闭");meter.update(-96,false);detail.setText("本机识别，原始音频留在手机上");sync();
     }
@@ -387,6 +461,6 @@ public final class MainActivity extends Panel {
     protected void onDestroy(){
         alerts.stop();if(account.link!=null)account.logout();
         if(link!=null)disconnect();
-        ui.removeCallbacksAndMessages(null);network.shutdown();audio.shutdownNow();transfer.shutdownNow();super.onDestroy();
+        ui.removeCallbacksAndMessages(null);network.shutdown();audio.shutdownNow();transfer.shutdownNow();words.shutdownNow();super.onDestroy();
     }
 }

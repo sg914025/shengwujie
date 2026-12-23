@@ -9,7 +9,7 @@ sdk = Path(os.getenv('SWJ_SDK', tools/'sdk'))
 java = Path(os.getenv('SWJ_JDK',tools/'java/jdk-17.0.17+10'))/'bin'
 bt = sdk/'build-tools/35.0.0'
 platform = sdk/'platforms/android-35/android.jar'
-tmp = root/'check/apk'
+tmp = Path(os.getenv('SWJ_BUILD',root/'check/apk'))
 keydir = root/'.soundhome-signing'
 keydir.mkdir(exist_ok=True)
 (keydir/'.gitignore').write_text('*\n')
@@ -87,6 +87,6 @@ run(bt/'zipalign.exe','-P','16','-f','4',tmp/'base.apk',tmp/'aligned.apk')
 sign=[java/'java.exe','-Dfile.encoding=UTF-8','-jar',bt/'lib/apksigner.jar']
 run(*sign,'sign','--ks',key,'--ks-pass','env:SWJ_PASS','--out',tmp/'signed.apk',tmp/'aligned.apk')
 run(*sign,'verify','--verbose','--print-certs',tmp/'signed.apk')
-out = root/'声无界-安卓采集端.apk'
+out = Path(os.getenv('SWJ_OUTPUT',root))/'声无界-安卓采集端.apk'
 shutil.copyfile(tmp/'signed.apk',out)
 print(out, out.stat().st_size,hashlib.sha256(out.read_bytes()).hexdigest())

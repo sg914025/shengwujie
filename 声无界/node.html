@@ -4,5 +4,9 @@
 <body><header><strong>声无界　/　家庭声场</strong><small id="state">正在配对</small></header><h1>这台设备放在哪里？</h1>
 <label>设备名称<input id="nick" maxlength="16" value="我的手机"></label><label>所在房间<select id="room"></select></label>
 <article aria-live="polite"><b id="event">等待声音</b><meter id="level" min="-96" max="0" value="-96"></meter><div id="db">麦克风未开启</div></article>
-<div id="msg" role="status"></div><button id="start" disabled>开启声音感知</button><p id="other"></p><p>请征得在场人员同意。保持本页在前台，只同步声音类别、强度和设备状态，原始录音留在设备内存中。锁屏可能暂停采集。</p><footer>家庭局域网连接<button id="exit">退出连接</button></footer>
+<div id="msg" role="status"></div><button id="start" disabled>开启声音感知</button><p id="other"></p>
+<label><input id="words" type="checkbox" autocomplete="off" style="width:auto"> 对话转写 · 同步到全屋消息</label>
+<p>默认只同步设备状态和声音事件。开启转写后，短语音将发到配对电脑识别。请先征得在场人员同意，并保持页面在前台。</p>
+<p id="status" aria-live="polite"></p><div id="lines" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:340px;overflow:auto"></div>
+<footer>家庭局域网连接<button id="exit">退出连接</button></footer>
 <script src="listen.js"></script><script src="sensor.js"></script><script src="node.js"></script></body></html>

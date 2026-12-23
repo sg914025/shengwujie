@@ -26,12 +26,13 @@ async function sensorStart(onResult,onLoss){
     const level=Math.max(-96,Math.round(10*Math.log10(samples.reduce((s,v)=>s+v*v,0)/size||1e-10)));
     const snr=Math.max(0,level-base);
     base=Math.max(-76,base+(level-base)*(level<base?.35:.045));
+    const windowCopy=samples.slice();
     recognize(samples,ctx.sampleRate,r=>{
      if(id!==sensorEpoch)return;
      if(!r)return onLoss();
      const label=r.label.replace(/^疑似/,'');
      const event=level>-72&&!['安静','声音不明确'].includes(label)?{label,score:r.score??.99,snr}:null;
-     onResult(level,event)
+     onResult(level,event,windowCopy,ctx.sampleRate)
     })
    }
   }

@@ -9,7 +9,7 @@ const accessTools={
   practice(){const i=this.repeatAt;if(!this.demo||i<0||!this.events[i])return null;
    return {from:this.events[i].at,to:this.events[i+1]?.at??this.duration,label:this.events[i].label}},
   attention(){return this.live&&this.listening?this.signals.filter(x=>this.favorites.includes(x.label)).map(x=>x.label).join(' · '):''},
-  shownHouse(){return this.zoneOnly?this.houseEvents.filter(x=>x.room===this.roomIndex):this.houseEvents},
+  shownHouse(){const q=this.chatFind.trim().toLowerCase();return this.houseEvents.filter(x=>(!this.zoneOnly||x.room===this.roomIndex)&&(!this.onlyWords||x.text)&&(!q||[this.chatTime(x),x.text,x.label,x.tone,x.name,this.mapNames[x.room]].join(' ').toLowerCase().includes(q)))},
   quality(){
    if(this.clips.length<2)return '';
    const scores=this.clips.map((s,i)=>Math.max(...this.clips.map((t,j)=>i===j?-1:cosine(s,t))));
@@ -33,7 +33,7 @@ const accessTools={
   dayCSV(){
    eventCSV('声无界-'+(this.example?'示例-':'')+dateKey(this.chosenEvents[0].time),[['时间','声音','时长（秒）','电平（dBFS）','来源'],...this.chosenEvents.map(e=>[new Date(e.time).toLocaleString('zh-CN',{hour12:false}),e.label,+e.duration.toFixed(2),e.level,this.example?'示例':e.source||'本机'])])
   },
-  zoneCSV(){eventCSV('家庭声场-'+(this.showingDemo?'演示':'记录'),[['时间','区域','声音','说明'],...this.shownHouse.map(x=>[new Date(x.at*1000).toLocaleString('zh-CN',{hour12:false}),this.mapNames[x.room],x.label,this.showingDemo?'演示':x.ambiguous?'待确认':'按设备区域估算'])])},
+  zoneCSV(){eventCSV('家庭声场-'+(this.showingDemo?'演示':'记录'),[['时间','区域','声音','说话内容','语气参考','设备','说明'],...this.shownHouse.map(x=>[new Date(x.at*1000).toLocaleString('zh-CN',{hour12:false}),this.mapNames[x.room],x.label,x.text||'',x.tone||'',x.name,this.showingDemo?'演示':x.ambiguous?'待确认':'按设备区域估算'])])},
   cueCheckpoint(){this.revert={cues:this.cues.map(q=>({...q})),selected:this.selected,edited:this.edited,modified:this.modified}},
   undoCue(){if(!this.revert||this.job)return;this.pause();Object.assign(this,this.revert);this.revert=null;this.studioInfo='已恢复上一次操作前的字幕'},
   async importCaptions(e){

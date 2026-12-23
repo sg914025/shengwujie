@@ -8,5 +8,5 @@ urlpatterns=[
     path('scan',views.asset,{'name':'phone_scan.html'}),
     path('phone_scan.js',views.asset,{'name':'phone_scan.js'}),
     path('scan/upload',scan_api.scan_view,{'op':'upload'}),
-    path('pair',views.node), path('sync',views.node)
+    path('pair',views.node), path('sync',views.node),path('caption',views.caption)
 ]

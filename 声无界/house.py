@@ -1,4 +1,4 @@
-"""家庭声场 · 张轩博。主机控制只允许回环地址，独立 HTTPS 端口仅接收事件。"""
+"""家庭声场 · 张轩博。独立 HTTPS 接收设备事件和经用户开启的短句。"""
 import time, ipaddress, threading, secrets, ssl, json, tempfile, socket, subprocess, datetime, math
 from pathlib import Path
 from socketserver import ThreadingMixIn
@@ -72,6 +72,8 @@ class House:
     def reset(self):
         self.devices={}
         self.events=[]
+        self.lines=[]
+        self.tickets={}
         self.code=''
         self.qr=''
         self.until=0
@@ -108,10 +110,12 @@ class House:
         key=d['key']
         peer=self.devices[key]
         if d.get('exit'):
+            self.tickets.pop(key,None)
             del self.devices[key]
             return {}
         room=int(d['room'])
         if not 0<=room<len(self.rooms):room=0
+        if peer.get('room')!=room:self.tickets.pop(key,None)
         peer.update(room=room,name=str(d['name']).strip()[:16] or '移动设备',active=d.get('active') is True,last=now,level=max(-96,min(0,int(d.get('level',-96)))))
         peer['moving']=d.get('moving') is True
         if peer['moving']:
@@ -124,18 +128,34 @@ class House:
             peer['sent']=now
             if label and label not in ('安静','声音不明确') and score>=.22:
                 self.report(now,peer,label,score,snr)
-        return dict(rooms=self.rooms,latest=self.events[:1])
+        peer['caption']=peer['active'] and d.get('caption') is True
+        if peer['caption']:
+            if key not in self.tickets:self.tickets[key]=secrets.token_urlsafe(18)
+        else:self.tickets.pop(key,None)
+        own=[x for x in self.lines if x['device']==peer['id']][:30] if d.get('caption') is True else []
+        return dict(rooms=self.rooms,latest=self.events[:1],ticket=self.tickets.get(key,''),lines=own)
+    def caption_peer(self,key,ticket):
+        p=self.devices.get(key)
+        if (not p or not ticket or self.tickets.get(key)!=ticket or not p.get('active')
+            or p.get('moving') or time.time()-p['last']>=8):raise ValueError()
+        return p
+    def append_lines(self,key,ticket,start,rows):
+        p=self.caption_peer(key,ticket)
+        for row in rows:
+            self.lines.append(dict(id=secrets.token_hex(8),at=start+row['start'],end=start+row['end'],
+                room=p['room'],name=p['name'],device=p['id'],label='说话声',text=row['text'],tone=row.get('tone','')))
+        self.lines=sorted(self.lines,key=lambda x:-x['at'])[:200]
     def report(self,now,p,label,score,snr):
         # 相邻观测按类别归并。同类事件按相对底噪增量和分类分数排序。
         e=next((x for x in self.events if now-x['at']<2.2 and x['label']==label),None)
-        if not e:e=dict(at=now,label=label,signals={})
+        if not e:e=dict(id=secrets.token_hex(8),at=now,label=label,signals={})
         else:self.events.remove(e)
         e['at']=now
         e['signals'][p['id']]=dict(room=p['room'],name=p['name'],score=score,level=p['level'],power=min(36,snr)+12*score,at=now)
         e['signals']={k:v for k,v in e['signals'].items() if now-v['at']<2.2}
         best=sorted(e['signals'].values(),key=lambda v:-v['power'])
         e.update(room=best[0]['room'],score=best[0]['score'],name=best[0]['name'],ambiguous=any(v['room']!=best[0]['room'] and v['power']>best[0]['power']-4 for v in best))
-        self.events=[e]+self.events[:29]
+        self.events=[e]+self.events[:99]
     def control(self,d):
         with self.lock:
             cmd=d.get('cmd','state')
@@ -156,12 +176,13 @@ class House:
                 threading.Thread(target=self.idle,args=(s,),daemon=True).start()
                 self.issue()
             if cmd=='stop':self.stop()
-            if cmd=='clear':self.events=[]
+            if cmd=='clear':self.events=[];self.lines=[];self.tickets.clear()
             if cmd=='remove':
                 self.devices={k:v for k,v in self.devices.items() if v['id']!=d.get('id')}
             if cmd=='rotate' and self.server:self.issue()
             if 'rooms' in d and isinstance(d['rooms'],list) and 1<=len(d['rooms'])<=12:
                 names=[str(r).strip()[:12] or ('房间 '+str(i+1)) for i,r in enumerate(d['rooms'])]
+                if names!=self.rooms:self.tickets.clear();self.lines=[];self.events=[]
                 if self.devices and len(self.rooms)!=len(names):
                     for v in self.devices.values():
                         old=self.rooms[v['room']]
@@ -172,7 +193,9 @@ class House:
             if not self.server:return dict(running=False,ips=self.ips,devices=[],events=[])
             now=time.time()
             self.devices={k:v for k,v in self.devices.items() if now-v['last']<600}
+            self.tickets={k:t for k,t in self.tickets.items() if k in self.devices}
             result=dict(running=True,ips=self.ips,ip=self.server.server_address[0],devices=[dict(v,online=now-v['last']<8) for v in self.devices.values()],events=self.events,rooms=self.rooms,expires=max(0,int(self.until-now)),issued=self.until)
+            result['lines']=self.lines
             if d.get('pair') or cmd in ('start','rotate'):result.update(url=self.url,qr=self.qr,fp=self.fp)
             return result
 hub=House()

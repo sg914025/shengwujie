@@ -53,6 +53,35 @@ def node(request):
     except (ValueError,KeyError,TypeError,AttributeError,OverflowError):
         return JsonResponse({'error':'配对已失效，请在电脑上重新扫码'},status=403)
 
+import threading,time
+import numpy as np
+caption_slots=threading.BoundedSemaphore(3)
+
+@require_POST
+def caption(request):
+    """16 kHz、单声道 PCM16。推理期间不占用房间锁，返回时重新检查授权。"""
+    key=request.headers.get('X-Device','')
+    ticket=request.headers.get('X-Caption','')
+    try:n=int(request.headers.get('Content-Length',0))
+    except ValueError:n=0
+    if n%2 or not 8000<=n<=8*32000:return JsonResponse({'error':'片段长度异常'},status=400)
+    if not caption_slots.acquire(False):return JsonResponse({'error':'转写繁忙'},status=429)
+    try:
+        with hub.lock:
+            if request.META.get('sound.mobile') is not hub.server or hub.server is None:raise ValueError()
+            peer=hub.caption_peer(key,ticket)
+            now=time.time()
+            if now-peer.get('lastClip',0)<.35:return JsonResponse({'error':'发送过快'},status=429)
+            peer['lastClip']=now
+        pcm=request.read(n)
+        if len(pcm)!=n:return JsonResponse({'error':'片段不完整'},status=400)
+        try:rows=transcribe((np.frombuffer(pcm,dtype='<i2').astype('<f4')/32768).tobytes())
+        except Exception:return JsonResponse({'error':'请检查电脑上的语音模型'},status=422)
+        with hub.lock:hub.append_lines(key,ticket,now-n/32000,rows)
+        return JsonResponse({'count':len(rows)})
+    except ValueError:return JsonResponse({'error':'本次转写已暂停'},status=403)
+    finally:caption_slots.release()
+
 @require_POST
 def api(request,op):
     try:
