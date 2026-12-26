@@ -72,7 +72,7 @@ const emotional={
   },
   prepareSpeech(){
    if(!this.speechEnabled)return;
-   if(!localService){this.speechHint='请从启动声无界.cmd 打开转写';return}
+   if(!localService){this.speechHint='请先启动本机服务，再从主控页面开启转写。';return}
    speechKill?.abort();speechKill=new AbortController();const run=++speechRound;
    if(this.live&&this.listening){voicePipe=streamPhrases(this);this.speechHint='正在聆听';return}
    if(this.tab==='local'&&this.duration&&this.originalFile&&!this.edited){

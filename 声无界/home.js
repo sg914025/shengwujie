@@ -44,7 +44,7 @@ const houseUI={
   houseMode(demo){this.showingDemo=demo;this.followHome=true;this.roomIndex=this.houseEvents[0]?.room??0},
   async syncHome(cmd='state',extra={}){
    const v=homeVersion,version=++requestVersion;
-   if(!localService){this.networkError='请通过启动声无界.cmd 打开 Django 主控';return}
+   if(!localService){this.networkError='请先启动电脑上的本机服务，再打开家庭声场。';return}
    const manual=cmd!=='state';if(manual)this.connecting=true;
    try{
     const r=await jsonApi('home',{cmd,...extra,pair:this.pairOpen});

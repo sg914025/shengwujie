@@ -6,7 +6,7 @@ const storeData=(k,data)=>localStorage.setItem('sw2-'+k,JSON.stringify(data));
 const pad=n=>String(n).padStart(2,'0');
 function dateKey(t){const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 async function api(method,body,extra={},signal){
- if(!localService)throw Error('请双击「启动声无界.cmd」进入完整版');
+ if(!localService)throw Error('请按项目说明启动本机服务，再打开完整版。');
  const r=await fetch('/api/'+method,{method:'POST',headers:{'X-Sound-Web':'2',...extra},body,signal});
  if(!r.ok)throw Error((await r.json()).error||'操作失败');return r
 }

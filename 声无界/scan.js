@@ -40,7 +40,7 @@ const scanning={
   exportBuilt(){exportRooms(this.built)},
   async openScan(){
    this.drafts=[];this.omitted=[];this.stairs=[];this.scanPage='source';this.scanOpen=true;this.scanError='';this.scanRoom=null;this.scanLink=null;this.editAt=-1;this.$refs.scanBox.showModal();
-   if(!localService){this.scanError='请双击「启动声无界.cmd」使用视频建模。';return}
+   if(!localService){this.scanError='请先启动本机服务，再使用视频建模。';return}
    const n=++scanEpoch;
    try{const state=await scanCall('status');if(n===scanEpoch&&['ready','running','receiving'].includes(state.status))this.checkScan(state)}
    catch{this.scanError='请重启声无界，确认 Django 建模服务已启动。'}
@@ -62,7 +62,7 @@ const scanning={
   async runVideo(f){
    if(scanBusy||!this.scanOpen||!f)return;
    if(f!=='sample'&&f.size>450*1024*1024){this.scanError='视频超过 450 MiB，请剪短或降低分辨率。';return}
-   if(!localService){this.scanError='请通过启动脚本打开本机服务。';return}
+   if(!localService){this.scanError='请按项目说明启动本机服务。';return}
    const id=++scanEpoch;scanBusy=true;clearTimeout(scanWatch);
    this.scanPage='run';this.scanError='';this.scanState={stage:'读取视频',progress:1};
    sendClip=new AbortController();

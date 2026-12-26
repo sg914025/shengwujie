@@ -15,7 +15,7 @@ const studio={
   resetStudio(){this.cancelStudio();this.originalFile=null;this.selected=null;this.cues=[];this.studioInfo='';this.edited=this.modified=false},
   cancelStudio(){jobID++;aborter?.abort();this.job='';this.percentDone=0},
   async sampleVideo(){
-   if(!localService)return this.toast('请使用启动声无界.cmd 打开完整版');
+   if(!localService)return this.toast('请先启动本机服务，再打开完整版。');
    if(!this.canLeave())return;
    const ext=this.$refs.media.canPlayType('video/mp4; codecs="avc1.42E01E"')?'mp4':'webm';
    const f=await fetch('/assets/story.'+ext);if(f.ok)this.file(new File([await f.blob()],'下一站，海湾.'+ext,{type:'video/'+ext}));else this.toast('示例短片未找到')

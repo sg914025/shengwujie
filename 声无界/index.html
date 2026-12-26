@@ -27,7 +27,7 @@
     </div>
   </div>
 </header>
-<main class="wrap"><div v-if="!localService" class="notice">当前为静态预览。请双击文件夹内的「启动声无界.cmd」使用本地转写、Qwen 和视频导出。 <a href="http://127.0.0.1:18763/" class="link">打开已启动的完整版</a></div>
+<main class="wrap"><div v-if="!localService" class="notice">当前为静态预览。按项目说明启动本机服务后，即可在完整版中使用本地转写、Qwen 和视频导出。 <a href="http://127.0.0.1:18763/" class="link">打开已启动的完整版</a></div>
 <div v-if="demo||tab==='local'" class="mediaHead">
  <h1>影音工坊</h1><div><button @click="switchTab('demo')" :aria-pressed="demo">示例声景</button><button @click="switchTab('local')" :aria-pressed="!demo">本地影音</button></div>
 </div>
